@@ -1,14 +1,21 @@
 {
-  "name": "zodi-projects-replit",
+  "name": "zodibot",
   "version": "1.0.0",
-  "private": true,
-  "description": "Replit entry point for the ZodiBot Discord bot",
+  "description": "Bot Discord Node.js (discord.js v14), exécuté sur Replit via Replit Secrets.",
+  "main": "index.js",
   "scripts": {
-    "postinstall": "npm --prefix discord-bot ci",
-    "start": "npm --prefix discord-bot start",
-    "test": "npm --prefix discord-bot test"
+    "start": "node discord-bot/index.js",
+    "start:bot": "node discord-bot/index.js",
+    "stop": "node tools/stop.js",
+    "test": "node --check index.js"
   },
-  "engines": {
-    "node": ">=20"
-  }
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {}
 }
