@@ -13712,13 +13712,25 @@ function getZodiOllamaModel() {
   return model || "llama3.2:3b";
 }
 
+function getZodiOpenRouterApiKey() {
+  const candidates = [
+    process.env.OPENROUTER_API_KEY,
+    process.env.OPENROUTER_KEY,
+    process.env.OPENAI_API_KEY,
+    process.env.OPENAI_KEY
+  ];
+  return candidates
+    .map(value => String(value || "").trim())
+    .find(value => /^sk-or-/i.test(value)) || "";
+}
+
 function getZodiOpenRouterModel() {
   const configured = String(process.env.OPENROUTER_MODEL || "").trim();
   return configured || "openrouter/auto";
 }
 
 function isZodiOpenRouterConfig() {
-  return Boolean(String(process.env.OPENROUTER_API_KEY || "").trim());
+  return Boolean(getZodiOpenRouterApiKey());
 }
 
 function getZodiOpenRouterBaseUrl() {
@@ -13734,11 +13746,11 @@ function getZodiOpenRouterCandidateModels() {
 }
 
 function getZodiAiProvider() {
-  return String(process.env.OPENROUTER_API_KEY || "").trim() ? "openrouter" : "none";
+  return getZodiOpenRouterApiKey() ? "openrouter" : "none";
 }
 
 function shouldUseZodiOpenRouter() {
-  return Boolean(String(process.env.OPENROUTER_API_KEY || "").trim());
+  return Boolean(getZodiOpenRouterApiKey());
 }
 
 function getZodiTimeZone() {
@@ -13981,8 +13993,9 @@ function postZodiOllamaJson(route, payload) {
 
 function postZodiOpenRouterJson(route, payload) {
   return new Promise((resolve, reject) => {
-    if (!process.env.OPENROUTER_API_KEY) {
-      reject(new Error("OPENROUTER_API_KEY manquant dans les Secrets Replit."));
+    const apiKey = getZodiOpenRouterApiKey();
+    if (!apiKey) {
+      reject(new Error("Clé OpenRouter introuvable. Ajoute OPENROUTER_API_KEY (ou renomme ton secret existant OPENAI_API_KEY en OPENROUTER_API_KEY). La valeur doit être une clé OpenRouter commençant par sk-or-."));
       return;
     }
 
@@ -13999,7 +14012,7 @@ function postZodiOpenRouterJson(route, payload) {
     const headers = {
       "Content-Type": "application/json",
       "Content-Length": Buffer.byteLength(body),
-      "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`
+      "Authorization": `Bearer ${apiKey}`
     };
     if (isZodiOpenRouterBaseUrl(targetUrl.href)) {
       headers["HTTP-Referer"] = process.env.OPENROUTER_SITE_URL || "http://localhost:3000";
