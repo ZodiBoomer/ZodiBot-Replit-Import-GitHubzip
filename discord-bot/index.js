@@ -68,7 +68,7 @@ const zodiChatMemoryMap = new Map();
 const ZODI_CHAT_MEMORY_TTL_MS = 45 * 60 * 1000;
 const ZODI_OLLAMA_HISTORY_ITEMS = 10;
 const ZODI_OLLAMA_TIMEOUT_MS = Math.max(15000, Number(process.env.OLLAMA_TIMEOUT_MS) || 90000);
-const ZODI_OPENAI_TIMEOUT_MS = Math.max(15000, Number(process.env.OPENAI_TIMEOUT_MS) || 120000);
+const ZODI_OPENROUTER_TIMEOUT_MS = Math.max(15000, Number(process.env.OPENROUTER_TIMEOUT_MS) || 120000);
 const ZODI_BOT_DESCRIPTION = "PROPRIÉTAIRE DU BOT : zodiboomer\n\nCommande pour utiliser le bot\n[ Zodi / ]";
 const ZODI_DEFAULT_ACTIVITY_NAME = "Visual Studio Code";
 
@@ -13712,50 +13712,33 @@ function getZodiOllamaModel() {
   return model || "llama3.2:3b";
 }
 
-function getZodiOpenAIModel() {
-  const configured = String(process.env.OPENAI_MODEL || "").trim();
-  if (configured) return configured;
-  if (isZodiOpenRouterConfig()) return "openai/gpt-5";
-  return "gpt-5.5";
+function getZodiOpenRouterModel() {
+  const configured = String(process.env.OPENROUTER_MODEL || "").trim();
+  return configured || "openrouter/auto";
 }
 
 function isZodiOpenRouterConfig() {
-  const key = String(process.env.OPENAI_API_KEY || "").trim();
-  const base = String(process.env.OPENAI_BASE_URL || process.env.OPENAI_API_BASE_URL || "").trim();
-  return /^sk-or-/i.test(key) || /openrouter\.ai/i.test(base);
+  return Boolean(String(process.env.OPENROUTER_API_KEY || "").trim());
 }
 
-function getZodiOpenAIBaseUrl() {
-  let base = String(process.env.OPENAI_BASE_URL || process.env.OPENAI_API_BASE_URL || "").trim();
-  if (!base && isZodiOpenRouterConfig()) base = "https://openrouter.ai/api/v1";
-  if (!base) base = "https://api.openai.com/v1";
-  if (!base) base = "https://api.openai.com/v1";
-  if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
-  return base.replace(/\/+$/, "");
+function getZodiOpenRouterBaseUrl() {
+  return "https://openrouter.ai/api/v1";
 }
 
-function isZodiOpenRouterBaseUrl(base = getZodiOpenAIBaseUrl()) {
+function isZodiOpenRouterBaseUrl(base = getZodiOpenRouterBaseUrl()) {
   return /openrouter\.ai/i.test(String(base || ""));
 }
 
-function getZodiOpenAICandidateModels() {
-  const primary = getZodiOpenAIModel();
-  const models = [primary];
-  if (isZodiOpenRouterBaseUrl()) {
-    models.push("openrouter/free");
-  }
-  return [...new Set(models.filter(Boolean))];
+function getZodiOpenRouterCandidateModels() {
+  return [...new Set([getZodiOpenRouterModel(), "openrouter/free"])];
 }
 
 function getZodiAiProvider() {
-  const raw = String(process.env.ZODI_AI_PROVIDER || "").trim().toLowerCase();
-  if (raw) return raw;
-  return process.env.OPENAI_API_KEY ? "openai" : "ollama";
+  return String(process.env.OPENROUTER_API_KEY || "").trim() ? "openrouter" : "none";
 }
 
-function shouldUseZodiOpenAI() {
-  const provider = getZodiAiProvider();
-  return Boolean(process.env.OPENAI_API_KEY) && !["ollama", "local", "offline", "none"].includes(provider);
+function shouldUseZodiOpenRouter() {
+  return Boolean(String(process.env.OPENROUTER_API_KEY || "").trim());
 }
 
 function getZodiTimeZone() {
@@ -13996,17 +13979,17 @@ function postZodiOllamaJson(route, payload) {
   });
 }
 
-function postZodiOpenAIJson(route, payload) {
+function postZodiOpenRouterJson(route, payload) {
   return new Promise((resolve, reject) => {
-    if (!process.env.OPENAI_API_KEY) {
-      reject(new Error("OPENAI_API_KEY manquant."));
+    if (!process.env.OPENROUTER_API_KEY) {
+      reject(new Error("OPENROUTER_API_KEY manquant dans les Secrets Replit."));
       return;
     }
 
     let targetUrl;
     try {
       const cleanRoute = String(route || "").replace(/^\/+/, "");
-      targetUrl = new URL(cleanRoute, `${getZodiOpenAIBaseUrl()}/`);
+      targetUrl = new URL(cleanRoute, `${getZodiOpenRouterBaseUrl()}/`);
     } catch (e) {
       reject(e);
       return;
@@ -14016,10 +13999,8 @@ function postZodiOpenAIJson(route, payload) {
     const headers = {
       "Content-Type": "application/json",
       "Content-Length": Buffer.byteLength(body),
-      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+      "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`
     };
-    if (process.env.OPENAI_ORG_ID) headers["OpenAI-Organization"] = process.env.OPENAI_ORG_ID;
-    if (process.env.OPENAI_PROJECT_ID) headers["OpenAI-Project"] = process.env.OPENAI_PROJECT_ID;
     if (isZodiOpenRouterBaseUrl(targetUrl.href)) {
       headers["HTTP-Referer"] = process.env.OPENROUTER_SITE_URL || "http://localhost:3000";
       headers["X-Title"] = process.env.OPENROUTER_APP_NAME || "ZodiBot";
@@ -14052,13 +14033,13 @@ function postZodiOpenAIJson(route, payload) {
         try {
           resolve(raw ? JSON.parse(raw) : {});
         } catch (e) {
-          reject(new Error(`Reponse OpenAI invalide: ${e.message || e}`));
+          reject(new Error(`Reponse OpenRouter invalide: ${e.message || e}`));
         }
       });
     });
 
-    request.setTimeout(ZODI_OPENAI_TIMEOUT_MS, () => {
-      request.destroy(new Error("OpenAI a mis trop de temps a repondre."));
+    request.setTimeout(ZODI_OPENROUTER_TIMEOUT_MS, () => {
+      request.destroy(new Error("OpenRouter a mis trop de temps a repondre."));
     });
     request.on("error", reject);
     request.write(body);
@@ -14066,7 +14047,7 @@ function postZodiOpenAIJson(route, payload) {
   });
 }
 
-function extractZodiOpenAIResponsesText(response) {
+function extractZodiOpenRouterResponsesText(response) {
   if (typeof response?.output_text === "string" && response.output_text.trim()) return response.output_text.trim();
   const chunks = [];
   for (const item of (response?.output || [])) {
@@ -14078,7 +14059,7 @@ function extractZodiOpenAIResponsesText(response) {
   return chunks.join("\n").trim();
 }
 
-function buildZodiOpenAIInput(memory, signals) {
+function buildZodiOpenRouterInput(memory, signals) {
   const lines = [];
   const history = Array.isArray(memory?.history) ? memory.history.slice(-ZODI_OLLAMA_HISTORY_ITEMS) : [];
   for (const entry of history) {
@@ -14090,20 +14071,20 @@ function buildZodiOpenAIInput(memory, signals) {
   return lines.join("\n\n");
 }
 
-async function buildZodiOpenAIResponsesReply(memory, signals, model = getZodiOpenAIModel()) {
+async function buildZodiOpenRouterResponsesReply(memory, signals, model = getZodiOpenRouterModel()) {
   const payload = {
     model,
     instructions: buildZodiOllamaSystemPrompt(signals),
-    input: buildZodiOpenAIInput(memory, signals),
+    input: buildZodiOpenRouterInput(memory, signals),
     max_output_tokens: 260
   };
-  const response = await postZodiOpenAIJson("responses", payload);
-  const text = sanitizeZodiAssistantReply(extractZodiOpenAIResponsesText(response));
-  if (!text) throw new Error("OpenAI a renvoye une reponse vide.");
+  const response = await postZodiOpenRouterJson("responses", payload);
+  const text = sanitizeZodiAssistantReply(extractZodiOpenRouterResponsesText(response));
+  if (!text) throw new Error("OpenRouter a renvoye une reponse vide.");
   return text;
 }
 
-async function buildZodiOpenAIChatReply(memory, signals, model = getZodiOpenAIModel()) {
+async function buildZodiOpenRouterChatReply(memory, signals, model = getZodiOpenRouterModel()) {
   const payload = {
     model,
     messages: buildZodiOllamaMessages(memory, signals),
@@ -14113,37 +14094,37 @@ async function buildZodiOpenAIChatReply(memory, signals, model = getZodiOpenAIMo
     payload.max_tokens = payload.max_completion_tokens;
     delete payload.max_completion_tokens;
   }
-  const response = await postZodiOpenAIJson("chat/completions", payload);
+  const response = await postZodiOpenRouterJson("chat/completions", payload);
   const text = sanitizeZodiAssistantReply(response?.choices?.[0]?.message?.content || "");
-  if (!text) throw new Error("OpenAI chat a renvoye une reponse vide.");
+  if (!text) throw new Error("OpenRouter chat a renvoye une reponse vide.");
   return text;
 }
 
-async function buildZodiOpenAIReply({ userId, prompt, requestedTopic = "free" }) {
+async function buildZodiOpenRouterReply({ userId, prompt, requestedTopic = "free" }) {
   const memory = getZodiChatMemory(userId);
   const signals = buildZodiSignals({ prompt, requestedTopic, memory });
   let replyText = "";
   let lastError = null;
-  for (const model of getZodiOpenAICandidateModels()) {
+  for (const model of getZodiOpenRouterCandidateModels()) {
     try {
       if (!isZodiOpenRouterBaseUrl()) {
         try {
-          replyText = await buildZodiOpenAIResponsesReply(memory, signals, model);
+          replyText = await buildZodiOpenRouterResponsesReply(memory, signals, model);
           break;
         } catch (responsesError) {
           lastError = responsesError;
-          console.error("buildZodiOpenAIResponsesReply error:", responsesError?.message || responsesError);
+          console.error("buildZodiOpenRouterResponsesReply error:", responsesError?.message || responsesError);
         }
       }
-      replyText = await buildZodiOpenAIChatReply(memory, signals, model);
+      replyText = await buildZodiOpenRouterChatReply(memory, signals, model);
       break;
     } catch (chatError) {
       lastError = chatError;
-      console.error(`buildZodiOpenAIChatReply error (${model}):`, chatError?.message || chatError);
+      console.error(`buildZodiOpenRouterChatReply error (${model}):`, chatError?.message || chatError);
     }
   }
   if (!replyText) {
-    throw lastError || new Error("OpenAI a renvoye une reponse vide.");
+    throw lastError || new Error("OpenRouter a renvoye une reponse vide.");
   }
   return saveZodiChatExchange({
     userId,
@@ -14199,17 +14180,10 @@ async function buildZodiChatReply({ userId, prompt, requestedTopic = "free" }) {
       pendingQuestion: null
     });
   }
-  if (shouldUseZodiOpenAI()) {
-    try {
-      return await buildZodiOpenAIReply({ userId, prompt, requestedTopic });
-    } catch (e) {
-      console.error("buildZodiOpenAIReply error:", e?.message || e);
-    }
-  }
   try {
-    return await buildZodiOllamaReply({ userId, prompt, requestedTopic });
+    return await buildZodiOpenRouterReply({ userId, prompt, requestedTopic });
   } catch (e) {
-    console.error("buildZodiOllamaReply error:", e);
+    console.error("buildZodiOpenRouterReply error:", e?.message || e);
     return buildZodiLocalChatReply({ userId, prompt, requestedTopic });
   }
 }
