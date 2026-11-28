@@ -14180,12 +14180,7 @@ async function buildZodiChatReply({ userId, prompt, requestedTopic = "free" }) {
       pendingQuestion: null
     });
   }
-  try {
-    return await buildZodiOpenRouterReply({ userId, prompt, requestedTopic });
-  } catch (e) {
-    console.error("buildZodiOpenRouterReply error:", e?.message || e);
-    return buildZodiLocalChatReply({ userId, prompt, requestedTopic });
-  }
+  return await buildZodiOpenRouterReply({ userId, prompt, requestedTopic });
 }
 
 function buildZodiSignals({ prompt, requestedTopic = "free", memory }) {
