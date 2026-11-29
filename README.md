@@ -21,3 +21,5 @@ Les fichiers JSON d'état présents dans `discord-bot/` sont des données de l'u
 ## Test de synchronisation
 
 Modification témoin ajoutée le 29 novembre 2026 pour tester la synchronisation GitHub → Replit. Aucun fichier de données ni code du bot n'a été modifié.
+
+Test de synchronisation n°2 — 29 novembre 2026.
