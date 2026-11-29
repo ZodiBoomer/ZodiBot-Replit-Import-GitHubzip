@@ -875,7 +875,7 @@ const MC_CAVE_EXIT_FAIL_COOLDOWN_MS = 30 * 60 * 1000;
 const MC_CAVE_MINE_COOLDOWN_MIN_MS = 60 * 1000;
 const MC_CAVE_MINE_COOLDOWN_MAX_MS = 2 * 60 * 1000;
 const MC_DEATH_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;
-const MC_FLINT_FIND_CHANCE = 0.02;
+const MC_FLINT_FIND_CHANCE = 0.2;
 const MC_FOOD_DEFS = [
   { id: "beef", label: "Bœuf cuit", emoji: "🥩", key: "cookedBeef", heal: 20 },
   { id: "pork", label: "Porc cuit", emoji: "🍖", key: "cookedPork", heal: 18 },
@@ -1490,6 +1490,9 @@ function initUser(id) {
   if (typeof mc.goldIngot !== "number") mc.goldIngot = 0;
   if (typeof mc.obsidian !== "number") mc.obsidian = 0;
   if (typeof mc.flint !== "number") mc.flint = 0;
+  if (typeof mc.gravel !== "number") mc.gravel = 0;
+  if (typeof mc.copperOre !== "number") mc.copperOre = 0;
+  if (typeof mc.copperIngot !== "number") mc.copperIngot = 0;
   if (typeof mc.emeralds !== "number") mc.emeralds = 0;
   if (typeof mc.blazeRods !== "number") mc.blazeRods = 0;
   if (typeof mc.enderPearls !== "number") mc.enderPearls = 0;
@@ -1539,6 +1542,20 @@ function initUser(id) {
   if (typeof mc.hasIronAxe !== "boolean") mc.hasIronAxe = false;
   if (typeof mc.hasDiamondAxe !== "boolean") mc.hasDiamondAxe = false;
   if (typeof mc.hasNetheriteAxe !== "boolean") mc.hasNetheriteAxe = false;
+  if (typeof mc.hasWoodShovel !== "boolean") mc.hasWoodShovel = false;
+  if (typeof mc.hasStoneShovel !== "boolean") mc.hasStoneShovel = false;
+  if (typeof mc.hasCopperShovel !== "boolean") mc.hasCopperShovel = false;
+  if (typeof mc.hasIronShovel !== "boolean") mc.hasIronShovel = false;
+  if (typeof mc.hasGoldShovel !== "boolean") mc.hasGoldShovel = false;
+  if (typeof mc.hasDiamondShovel !== "boolean") mc.hasDiamondShovel = false;
+  if (typeof mc.hasNetheriteShovel !== "boolean") mc.hasNetheriteShovel = false;
+  if (mc.hasWoodShovel && typeof mc.woodShovelDurability !== "number") mc.woodShovelDurability = 80;
+  if (mc.hasStoneShovel && typeof mc.stoneShovelDurability !== "number") mc.stoneShovelDurability = 120;
+  if (mc.hasCopperShovel && typeof mc.copperShovelDurability !== "number") mc.copperShovelDurability = 160;
+  if (mc.hasIronShovel && typeof mc.ironShovelDurability !== "number") mc.ironShovelDurability = 180;
+  if (mc.hasGoldShovel && typeof mc.goldShovelDurability !== "number") mc.goldShovelDurability = 60;
+  if (mc.hasDiamondShovel && typeof mc.diamondShovelDurability !== "number") mc.diamondShovelDurability = 240;
+  if (mc.hasNetheriteShovel && typeof mc.netheriteShovelDurability !== "number") mc.netheriteShovelDurability = 300;
   if (typeof mc.hasNetherPortal !== "boolean") mc.hasNetherPortal = false;
   if (typeof mc.hasEndPortal !== "boolean") mc.hasEndPortal = false;
   if (typeof mc.hasFlintAndSteel !== "boolean") mc.hasFlintAndSteel = false;
@@ -1957,6 +1974,16 @@ const MC_AXE_DEFS = [
   { id: "wood", key: "hasWoodAxe", durKey: "woodAxeDurability", bonus: 0, label: "bois" }
 ];
 
+const MC_SHOVEL_DEFS = [
+  { id: "netherite", key: "hasNetheriteShovel", durKey: "netheriteShovelDurability", label: "netherite", max: 300 },
+  { id: "diamond", key: "hasDiamondShovel", durKey: "diamondShovelDurability", label: "diamant", max: 240 },
+  { id: "iron", key: "hasIronShovel", durKey: "ironShovelDurability", label: "fer", max: 180 },
+  { id: "copper", key: "hasCopperShovel", durKey: "copperShovelDurability", label: "cuivre", max: 160 },
+  { id: "stone", key: "hasStoneShovel", durKey: "stoneShovelDurability", label: "pierre", max: 120 },
+  { id: "gold", key: "hasGoldShovel", durKey: "goldShovelDurability", label: "or", max: 60 },
+  { id: "wood", key: "hasWoodShovel", durKey: "woodShovelDurability", label: "bois", max: 80 }
+];
+
 const MC_SWORD_DEFS = [
   { id: "netherite", key: "netheriteSword", durKey: "netheriteSwordDurability", min: 18, max: 28, label: "netherite" },
   { id: "diamond", key: "diamondSword", durKey: "diamondSwordDurability", min: 14, max: 22, label: "diamant" },
@@ -2026,6 +2053,21 @@ function applyAxeDamage(mc, amount = 4, axeDef = null) {
   return "";
 }
 
+function getBestMinecraftShovel(mc) {
+  return MC_SHOVEL_DEFS.find(def => mc[def.key] && (mc[def.durKey] || 0) > 0) || null;
+}
+
+function applyMinecraftShovelDamage(mc, amount = 1, shovelDef = null) {
+  const def = shovelDef || getBestMinecraftShovel(mc);
+  if (!def) return "";
+  mc[def.durKey] = Math.max(0, (mc[def.durKey] || 0) - amount);
+  if (mc[def.durKey] <= 0) {
+    mc[def.key] = false;
+    return "Ta pelle en " + def.label + " s'est cassée.";
+  }
+  return "";
+}
+
 function getMinecraftSwordStats(mc) {
   return MC_SWORD_DEFS.find(opt => mc[opt.key] && (mc[opt.durKey] || 0) > 0) || null;
 }
@@ -2075,6 +2117,9 @@ function applyMinecraftDamage(mc, rawDamage) {
 }
 
 function rollMinecraftCaveVein(world) {
+  if ((world === "overworld" || world === "nether") && Math.random() < 0.2) {
+    return { id: "gravel", required: 0, min: 1, max: 1, label: "gravier", remaining: 1 + Math.floor(Math.random() * 5) };
+  }
   if (world === "overworld" && Math.random() < 0.002) {
     return { id: "obsidian", required: 4, min: 1, max: 1, label: "obsidienne", remaining: 1 };
   }
@@ -2095,6 +2140,7 @@ function rollMinecraftCaveVein(world) {
       { id: "stone", required: 1, min: 2, max: 5, label: "pierre" },
       { id: "coal", required: 1, min: 1, max: 3, label: "charbon" },
       { id: "ironOre", required: 2, min: 1, max: 3, label: "minerai de fer" },
+      { id: "copperOre", required: 1, min: 1, max: 4, label: "minerai de cuivre" },
       { id: "goldOre", required: 2, min: 1, max: 2, label: "minerai d'or" },
       { id: "diamonds", required: 3, min: 1, max: 1, label: "diamant" }
     ];
@@ -2175,7 +2221,7 @@ function getMinecraftActionState(mc) {
   const hasCaveVein = mc.caveVein && (mc.caveMineRemaining || 0) > 0;
   const selectedPickaxe = getSelectedPickaxeDef(mc);
   const selectedPickaxeTier = selectedPickaxe ? selectedPickaxe.tier : 0;
-  const canMineCave = inCave && hasCaveVein && caveMineWaitMs <= 0 && selectedPickaxeTier >= (mc.caveVein?.required || 1);
+  const canMineCave = inCave && hasCaveVein && caveMineWaitMs <= 0 && (mc.caveVein?.id === "gravel" || selectedPickaxeTier >= (mc.caveVein?.required || 1));
   const canSmeltMeat = mc.hasFurnace && ((mc.rawBeef || 0) > 0 || (mc.rawMutton || 0) > 0 || (mc.rawPork || 0) > 0 || (mc.rawChicken || 0) > 0) && (mc.coal || 0) > 0;
   const canSmeltBeef = mc.hasFurnace && (mc.rawBeef || 0) > 0 && (mc.coal || 0) > 0;
   const canSmeltMutton = mc.hasFurnace && (mc.rawMutton || 0) > 0 && (mc.coal || 0) > 0;
@@ -2213,6 +2259,7 @@ function getMinecraftActionState(mc) {
     canCraftFlintSteel: mc.ironIngot >= 1 && (mc.flint || 0) >= 1 && !mc.hasFlintAndSteel,
     canSmeltIron: mc.hasFurnace && mc.ironOre >= 1 && mc.coal >= 1,
     canSmeltGold: mc.hasFurnace && mc.goldOre >= 1 && mc.coal >= 1,
+    canSmeltCopper: mc.hasFurnace && mc.copperOre >= 1 && mc.coal >= 1,
     canSmeltNetherite: mc.hasFurnace && world === "nether" && mc.ancientDebris >= 1 && mc.coal >= 2,
     canSmeltMeat,
     canSmeltBeef,
@@ -2234,6 +2281,13 @@ function getMinecraftActionState(mc) {
     canCraftIronAxe: mc.hasCraftingTable && mc.ironIngot >= 3 && mc.sticks >= 2 && !mc.hasIronAxe,
     canCraftDiamondAxe: mc.hasCraftingTable && mc.diamonds >= 3 && mc.sticks >= 2 && !mc.hasDiamondAxe,
     canCraftNetheriteAxe: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 2 && !mc.hasNetheriteAxe,
+    canCraftWoodShovel: mc.hasCraftingTable && mc.planks >= 1 && mc.sticks >= 2 && !mc.hasWoodShovel,
+    canCraftStoneShovel: mc.hasCraftingTable && mc.stone >= 1 && mc.sticks >= 2 && !mc.hasStoneShovel,
+    canCraftCopperShovel: mc.hasCraftingTable && mc.copperIngot >= 1 && mc.sticks >= 2 && !mc.hasCopperShovel,
+    canCraftIronShovel: mc.hasCraftingTable && mc.ironIngot >= 1 && mc.sticks >= 2 && !mc.hasIronShovel,
+    canCraftGoldShovel: mc.hasCraftingTable && mc.goldIngot >= 1 && mc.sticks >= 2 && !mc.hasGoldShovel,
+    canCraftDiamondShovel: mc.hasCraftingTable && mc.diamonds >= 1 && mc.sticks >= 2 && !mc.hasDiamondShovel,
+    canCraftNetheriteShovel: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 2 && !mc.hasNetheriteShovel,
     canRepairTool: (mc.hasWoodPickaxe && mc.wood >= 3) || (mc.hasStonePickaxe && mc.stone >= 6) || (mc.hasIronPickaxe && (mc.ironIngot >= 3 || mc.netheriteScrap >= 1)) || (mc.hasDiamondPickaxe && mc.diamonds >= 2) || (mc.hasNetheritePickaxe && mc.netheriteScrap >= 1),
     canBuildNetherPortal: mc.obsidian >= 12 && !mc.hasNetherPortalFrame && !mc.hasNetherPortal,
     canLightNetherPortal: Boolean(mc.hasNetherPortalFrame) && Boolean(mc.hasFlintAndSteel) && !mc.hasNetherPortal,
@@ -2303,7 +2357,14 @@ function buildMinecraftView(userId) {
     mc.hasStoneAxe ? `Hache pierre ${mc.stoneAxeDurability || 0}/120` : null,
     mc.hasIronAxe ? `Hache fer ${mc.ironAxeDurability || 0}/180` : null,
     mc.hasDiamondAxe ? `Hache diamant ${mc.diamondAxeDurability || 0}/240` : null,
-    mc.hasNetheriteAxe ? `Hache netherite ${mc.netheriteAxeDurability || 0}/300` : null
+    mc.hasNetheriteAxe ? `Hache netherite ${mc.netheriteAxeDurability || 0}/300` : null,
+    mc.hasWoodShovel ? `Pelle bois ${mc.woodShovelDurability || 0}/80` : null,
+    mc.hasStoneShovel ? `Pelle pierre ${mc.stoneShovelDurability || 0}/120` : null,
+    mc.hasCopperShovel ? `Pelle cuivre ${mc.copperShovelDurability || 0}/160` : null,
+    mc.hasIronShovel ? `Pelle fer ${mc.ironShovelDurability || 0}/180` : null,
+    mc.hasGoldShovel ? `Pelle or ${mc.goldShovelDurability || 0}/60` : null,
+    mc.hasDiamondShovel ? `Pelle diamant ${mc.diamondShovelDurability || 0}/240` : null,
+    mc.hasNetheriteShovel ? `Pelle netherite ${mc.netheriteShovelDurability || 0}/300` : null
   ].filter(Boolean).join("\n") || "Aucun";
   const weaponText = [
     mc.woodSword ? `Épée bois ${mc.woodSwordDurability || 0}/60` : null,
@@ -2346,7 +2407,7 @@ function buildMinecraftView(userId) {
       { name: "⛏️ Outils", value: toolText, inline: false },
       { name: "🗡️ Armes", value: weaponText, inline: false },
       { name: "🪵 Ressources", value: `Bois ${mc.wood} | Planches ${mc.planks} | Bâtons ${mc.sticks}`, inline: false },
-      { name: "⛏️ Minerais", value: `Pierre ${mc.stone} | Charbon ${mc.coal} | Fer ${mc.ironOre} | Or ${mc.goldOre || 0} | Diamants ${mc.diamonds} | Obsidienne ${mc.obsidian} | Silex ${mc.flint || 0}`, inline: false },
+      { name: "⛏️ Minerais", value: `Pierre ${mc.stone} | Gravier ${mc.gravel || 0} | Charbon ${mc.coal} | Fer ${mc.ironOre} | Cuivre ${mc.copperOre || 0} (lingots ${mc.copperIngot || 0}) | Or ${mc.goldOre || 0} | Diamants ${mc.diamonds} | Obsidienne ${mc.obsidian} | Silex ${mc.flint || 0}`, inline: false },
       { name: "🍖 Viandes", value: `Crues bœuf ${mc.rawBeef} | mouton ${mc.rawMutton} | porc ${mc.rawPork} | poulet ${mc.rawChicken}\nCuites bœuf ${mc.cookedBeef} | mouton ${mc.cookedMutton} | porc ${mc.cookedPork} | poulet ${mc.cookedChicken}`, inline: false },
       { name: "🌾 Plantation", value: `Planté: blé ${mc.plantedWheat} | patate ${mc.plantedPotatoes} | citrouille ${mc.plantedPumpkins}\ncarotte ${mc.plantedCarrots} | betterave ${mc.plantedBeetroots}\nRécolte: ${harvestWait}`, inline: false },
       { name: "⏳ Cooldowns", value: `Explorer: ${formatCd(st.exploreWaitMs)}\nStructure: ${formatCd(st.structureWaitMs)}\nGrotte: ${formatCd(st.caveSearchWaitMs)}\nContinuer grotte: ${formatCd(st.caveContinueWaitMs)}\nSortie grotte: ${formatCd(st.caveExitWaitMs)}\nMinage: ${formatCd(st.caveMineWaitMs)}\nChanger de biome/monde: ${formatCd(st.biomeWaitMs)}\nPlantation: ${formatCd(st.plantWaitMs)}`, inline: false },
@@ -2403,6 +2464,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     craft_swords: "Épées",
     craft_pickaxes: "Pioches",
     craft_axes: "Haches",
+    craft_shovels: "Pelles",
     craft_weapons: "Épées",
     craft_armors: "Armures",
     craft_portals: "Portail",
@@ -2452,6 +2514,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_menu_craft_pickaxes").setLabel("⛏️ Pioches").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("mc_menu_craft_axes").setLabel("🪓 Haches").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("mc_menu_craft_shovels").setLabel("🪏 Pelles").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("mc_menu_repair").setLabel("🛠️ Réparation").setStyle(ButtonStyle.Secondary)
     )];
   } else if (menuId === "craft_swords" || menuId === "craft_weapons") {
@@ -2469,6 +2532,17 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_craft_iron_pickaxe").setLabel("⛏️ Pioche fer").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftIronPickaxe),
       new ButtonBuilder().setCustomId("mc_craft_diamond_pickaxe").setLabel("⛏️ Pioche diamant").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftDiamondPickaxe),
       new ButtonBuilder().setCustomId("mc_craft_netherite_pickaxe").setLabel("⛏️ Pioche netherite").setStyle(ButtonStyle.Danger).setDisabled(!st.canCraftNetheritePickaxe)
+    )];
+  } else if (menuId === "craft_shovels") {
+    rows = [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_craft_shovel_wood").setLabel("🪏 Pelle bois").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftWoodShovel),
+      new ButtonBuilder().setCustomId("mc_craft_shovel_stone").setLabel("🪏 Pelle pierre").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftStoneShovel),
+      new ButtonBuilder().setCustomId("mc_craft_shovel_copper").setLabel("🪏 Pelle cuivre").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftCopperShovel),
+      new ButtonBuilder().setCustomId("mc_craft_shovel_iron").setLabel("🪏 Pelle fer").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftIronShovel),
+      new ButtonBuilder().setCustomId("mc_craft_shovel_gold").setLabel("🪏 Pelle or").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftGoldShovel)
+    ), new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_craft_shovel_diamond").setLabel("🪏 Pelle diamant").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftDiamondShovel),
+      new ButtonBuilder().setCustomId("mc_craft_shovel_netherite").setLabel("🪏 Pelle netherite").setStyle(ButtonStyle.Danger).setDisabled(!st.canCraftNetheriteShovel)
     )];
   } else if (menuId === "craft_axes") {
     rows = [new ActionRowBuilder().addComponents(
@@ -2549,6 +2623,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_smelt_iron").setLabel("🔥 Fondre fer").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltIron),
       new ButtonBuilder().setCustomId("mc_smelt_gold").setLabel("🔥 Fondre or").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltGold),
+      new ButtonBuilder().setCustomId("mc_smelt_copper").setLabel("🔥 Fondre cuivre").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltCopper),
       new ButtonBuilder().setCustomId("mc_smelt_netherite").setLabel("🔥 Fondre débris").setStyle(ButtonStyle.Danger).setDisabled(!st.canSmeltNetherite),
       new ButtonBuilder().setCustomId("mc_smelt_beef").setLabel("🍖 Cuire bœuf").setStyle(ButtonStyle.Primary).setDisabled(!st.canSmeltBeef)
     ), new ActionRowBuilder().addComponents(
@@ -2559,7 +2634,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
   } else if (menuId === "explore") {
     if (st.inCave) {
       rows = [new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("mc_cave_mine").setLabel("⛏️ Miner").setStyle(ButtonStyle.Primary).setDisabled(!st.canMineCave),
+        new ButtonBuilder().setCustomId("mc_cave_mine").setLabel(mc.caveVein?.id === "gravel" ? "🪨 Casser gravier" : "⛏️ Miner").setStyle(ButtonStyle.Primary).setDisabled(!st.canMineCave),
         new ButtonBuilder().setCustomId("mc_cave_continue").setLabel("🧭 Continuer").setStyle(ButtonStyle.Success).setDisabled(!st.canCaveContinue),
         new ButtonBuilder().setCustomId("mc_cave_exit").setLabel("🚪 Sortir").setStyle(ButtonStyle.Secondary).setDisabled(!st.canCaveExit),
         new ButtonBuilder().setCustomId("mc_menu_equip_pickaxe").setLabel("🧰 Choisir pioche").setStyle(ButtonStyle.Secondary)
@@ -8084,6 +8159,7 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_menu_craft_swords" ||
       interaction.customId === "mc_menu_craft_pickaxes" ||
       interaction.customId === "mc_menu_craft_axes" ||
+      interaction.customId === "mc_menu_craft_shovels" ||
       interaction.customId === "mc_menu_craft_portals" ||
       interaction.customId === "mc_menu_repair" ||
       interaction.customId === "mc_menu_explore" ||
@@ -8110,6 +8186,7 @@ async function handleZodiComponentInteraction(interaction) {
       mc_menu_craft_swords: "craft_swords",
       mc_menu_craft_pickaxes: "craft_pickaxes",
       mc_menu_craft_axes: "craft_axes",
+      mc_menu_craft_shovels: "craft_shovels",
       mc_menu_craft_armors: "craft_armors",
       mc_menu_craft_portals: "craft_portals",
       mc_menu_repair: "repair",
@@ -8156,10 +8233,18 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_craft_axe_iron" ||
       interaction.customId === "mc_craft_axe_diamond" ||
       interaction.customId === "mc_craft_axe_netherite" ||
+      interaction.customId === "mc_craft_shovel_wood" ||
+      interaction.customId === "mc_craft_shovel_stone" ||
+      interaction.customId === "mc_craft_shovel_copper" ||
+      interaction.customId === "mc_craft_shovel_iron" ||
+      interaction.customId === "mc_craft_shovel_gold" ||
+      interaction.customId === "mc_craft_shovel_diamond" ||
+      interaction.customId === "mc_craft_shovel_netherite" ||
       interaction.customId === "mc_mine_stone" ||
       interaction.customId === "mc_craft_furnace" ||
       interaction.customId === "mc_smelt_iron" ||
       interaction.customId === "mc_smelt_gold" ||
+      interaction.customId === "mc_smelt_copper" ||
       interaction.customId === "mc_smelt_netherite" ||
       interaction.customId === "mc_smelt_beef" ||
       interaction.customId === "mc_smelt_mutton" ||
@@ -8429,16 +8514,26 @@ async function handleZodiComponentInteraction(interaction) {
       }
     } else if (interaction.customId === "mc_cave_mine") {
       if (!mc.inCave || !mc.caveVein || (mc.caveMineRemaining || 0) <= 0) return interaction.reply({ content: "❌ Aucune veine à miner. Continue l'exploration.", ephemeral: true });
-      const pick = getSelectedPickaxeDef(mc);
-      if (!pick) return interaction.reply({ content: "❌ Tu dois d'abord craft une pioche.", ephemeral: true });
-      const tier = pick.tier || 0;
-      if (tier < (mc.caveVein.required || 1)) return interaction.reply({ content: "❌ Outil insuffisant pour ce minerai.", ephemeral: true });
+      const isGravel = mc.caveVein.id === "gravel";
+      const pick = isGravel ? null : getSelectedPickaxeDef(mc);
+      if (!isGravel && !pick) return interaction.reply({ content: "❌ Tu dois d'abord craft une pioche.", ephemeral: true });
+      const tier = pick ? (pick.tier || 0) : 0;
+      if (!isGravel && tier < (mc.caveVein.required || 1)) return interaction.reply({ content: "❌ Outil insuffisant pour ce minerai.", ephemeral: true });
       const mineCooldown = MC_CAVE_MINE_COOLDOWN_MIN_MS + Math.floor(Math.random() * (MC_CAVE_MINE_COOLDOWN_MAX_MS - MC_CAVE_MINE_COOLDOWN_MIN_MS + 1));
-      const foundNothing = Math.random() < 0.2;
+      const foundNothing = isGravel ? false : Math.random() < 0.2;
       mc.caveMineRemaining -= 1;
-      const breakNote = applyPickaxeDamage(mc, 6, pick);
+      const breakNote = isGravel ? "" : applyPickaxeDamage(mc, 6, pick);
       mc.caveMineCooldownUntil = now + mineCooldown;
-      if (foundNothing) {
+      if (isGravel) {
+        mc.gravel = (mc.gravel || 0) + 1;
+        const shovel = getBestMinecraftShovel(mc);
+        const shovelNote = shovel ? applyMinecraftShovelDamage(mc, 1, shovel) : "";
+        const foundFlint = Math.random() < MC_FLINT_FIND_CHANCE;
+        if (foundFlint) mc.flint = (mc.flint || 0) + 1;
+        mc.xp += 2;
+        notice = "🪨 Gravier cassé à " + (shovel ? "la pelle en " + shovel.label : "la main") + " : +1 gravier" + (foundFlint ? " et +1 silex" : "") + ".";
+        if (shovelNote) notice += " " + shovelNote;
+      } else if (foundNothing) {
         mc.xp += 2;
         notice = "⛏️ Minage: rien trouvé cette fois.";
       } else {
@@ -8446,6 +8541,7 @@ async function handleZodiComponentInteraction(interaction) {
         if (mc.caveVein.id === "stone") mc.stone += amount;
         else if (mc.caveVein.id === "coal") mc.coal += amount;
         else if (mc.caveVein.id === "ironOre") mc.ironOre += amount;
+        else if (mc.caveVein.id === "copperOre") mc.copperOre += amount;
         else if (mc.caveVein.id === "goldOre") mc.goldOre = (mc.goldOre || 0) + amount;
         else if (mc.caveVein.id === "diamonds") mc.diamonds += amount;
         else if (mc.caveVein.id === "ancientDebris") mc.ancientDebris += amount;
@@ -8567,6 +8663,27 @@ async function handleZodiComponentInteraction(interaction) {
       mc.netheriteAxeDurability = 300;
       mc.xp += 40;
       notice = "🪓 Hache en netherite craftée.";
+    } else if (interaction.customId.startsWith("mc_craft_shovel_")) {
+      const tier = interaction.customId.replace("mc_craft_shovel_", "");
+      const recipes = {
+        wood: { material: "planks", amount: 1, flag: "hasWoodShovel", durability: "woodShovelDurability", max: 80, label: "bois" },
+        stone: { material: "stone", amount: 1, flag: "hasStoneShovel", durability: "stoneShovelDurability", max: 120, label: "pierre" },
+        copper: { material: "copperIngot", amount: 1, flag: "hasCopperShovel", durability: "copperShovelDurability", max: 160, label: "cuivre" },
+        iron: { material: "ironIngot", amount: 1, flag: "hasIronShovel", durability: "ironShovelDurability", max: 180, label: "fer" },
+        gold: { material: "goldIngot", amount: 1, flag: "hasGoldShovel", durability: "goldShovelDurability", max: 60, label: "or" },
+        diamond: { material: "diamonds", amount: 1, flag: "hasDiamondShovel", durability: "diamondShovelDurability", max: 240, label: "diamant" },
+        netherite: { material: "netheriteScrap", amount: 2, flag: "hasNetheriteShovel", durability: "netheriteShovelDurability", max: 300, label: "netherite" }
+      };
+      const recipe = recipes[tier];
+      if (!recipe || !mc.hasCraftingTable || mc[recipe.material] < recipe.amount || mc.sticks < 2 || mc[recipe.flag]) {
+        return interaction.reply({ content: "❌ Il faut une table de craft, le matériau requis et 2 bâtons.", ephemeral: true });
+      }
+      mc[recipe.material] -= recipe.amount;
+      mc.sticks -= 2;
+      mc[recipe.flag] = true;
+      mc[recipe.durability] = recipe.max;
+      mc.xp += 10;
+      notice = "🪏 Pelle en " + recipe.label + " fabriquée.";
     } else if (interaction.customId === "mc_craft_sword_wood") {
       if (!mc.hasCraftingTable || mc.planks < 2 || mc.sticks < 1 || mc.woodSword) return interaction.reply({ content: "❌ Il faut 2 planches + 1 bâton + table de craft.", ephemeral: true });
       mc.planks -= 2;
@@ -8805,6 +8922,14 @@ async function handleZodiComponentInteraction(interaction) {
       mc.goldIngot += 1;
       mc.xp += 10;
       notice = "🪙 Tu as fondu 1 lingot d'or.";
+    } else if (interaction.customId === "mc_smelt_copper") {
+      if (!mc.hasFurnace) return interaction.reply({ content: "❌ Il faut un four.", ephemeral: true });
+      if (mc.copperOre < 1 || mc.coal < 1) return interaction.reply({ content: "❌ Il faut 1 minerai de cuivre + 1 charbon + un four.", ephemeral: true });
+      mc.copperOre -= 1;
+      mc.coal -= 1;
+      mc.copperIngot += 1;
+      mc.xp += 8;
+      notice = "🟠 Tu as fondu 1 lingot de cuivre.";
     } else if (interaction.customId === "mc_smelt_netherite") {
       if (!mc.hasFurnace) return interaction.reply({ content: "❌ Il faut un four.", ephemeral: true });
       if (mc.world !== "nether") return interaction.reply({ content: "❌ La netherite se fond uniquement dans le Nether.", ephemeral: true });
