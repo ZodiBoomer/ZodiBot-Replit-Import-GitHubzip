@@ -17,3 +17,7 @@ Le dépôt n'utilise aucun fichier `.env`. Le bot lit directement `process.env.D
 - `npm test` : vérifie la syntaxe JavaScript.
 
 Les fichiers JSON d'état présents dans `discord-bot/` sont des données de l'utilisateur ; ils ne sont pas inclus dans le dépôt GitHub public.
+
+## Test de synchronisation
+
+Modification témoin ajoutée le 29 novembre 2026 pour tester la synchronisation GitHub → Replit. Aucun fichier de données ni code du bot n'a été modifié.
