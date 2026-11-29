@@ -2469,6 +2469,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     craft_armors: "Armures",
     craft_portals: "Portail",
     repair: "Réparer",
+    repair_shovels: "Réparer les pelles",
     furnace: "Four",
     explore: "Exploration",
     travel: "Changer de biome",
@@ -2601,7 +2602,8 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_repair_tool_iron").setLabel(ironLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasIronPickaxe)
     ), new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_repair_tool_diamond").setLabel(diamondLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasDiamondPickaxe),
-      new ButtonBuilder().setCustomId("mc_repair_tool_netherite").setLabel(netheriteLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheritePickaxe)
+      new ButtonBuilder().setCustomId("mc_repair_tool_netherite").setLabel(netheriteLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheritePickaxe),
+      new ButtonBuilder().setCustomId("mc_menu_repair_shovels").setLabel("🪏 Réparer pelles").setStyle(ButtonStyle.Secondary)
     ), new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_repair_axe_wood").setLabel(axeLabels[0]).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasWoodAxe),
       new ButtonBuilder().setCustomId("mc_repair_axe_stone").setLabel(axeLabels[1]).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasStoneAxe),
@@ -2618,6 +2620,17 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_repair_armor_iron").setLabel("🛡️ Armure fer").setStyle(ButtonStyle.Secondary).setDisabled(!(mc.ironHelmet || mc.ironChestplate || mc.ironLeggings || mc.ironBoots)),
       new ButtonBuilder().setCustomId("mc_repair_armor_diamond").setLabel("🛡️ Armure diamant").setStyle(ButtonStyle.Secondary).setDisabled(!(mc.diamondHelmet || mc.diamondChestplate || mc.diamondLeggings || mc.diamondBoots)),
       new ButtonBuilder().setCustomId("mc_repair_armor_netherite").setLabel("🛡️ Armure netherite").setStyle(ButtonStyle.Secondary).setDisabled(!(mc.netheriteHelmet || mc.netheriteChestplate || mc.netheriteLeggings || mc.netheriteBoots))
+    )];
+  } else if (menuId === "repair_shovels") {
+    rows = [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_repair_shovel_wood").setLabel("🪏 Bois").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasWoodShovel),
+      new ButtonBuilder().setCustomId("mc_repair_shovel_stone").setLabel("🪏 Pierre").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasStoneShovel),
+      new ButtonBuilder().setCustomId("mc_repair_shovel_copper").setLabel("🪏 Cuivre").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasCopperShovel),
+      new ButtonBuilder().setCustomId("mc_repair_shovel_iron").setLabel("🪏 Fer").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasIronShovel),
+      new ButtonBuilder().setCustomId("mc_repair_shovel_gold").setLabel("🪏 Or").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasGoldShovel)
+    ), new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_repair_shovel_diamond").setLabel("🪏 Diamant").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasDiamondShovel),
+      new ButtonBuilder().setCustomId("mc_repair_shovel_netherite").setLabel("🪏 Netherite").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheriteShovel)
     )];
   } else if (menuId === "furnace") {
     rows = [new ActionRowBuilder().addComponents(
@@ -8162,6 +8175,7 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_menu_craft_shovels" ||
       interaction.customId === "mc_menu_craft_portals" ||
       interaction.customId === "mc_menu_repair" ||
+      interaction.customId === "mc_menu_repair_shovels" ||
       interaction.customId === "mc_menu_explore" ||
       interaction.customId === "mc_menu_portals" ||
       interaction.customId === "mc_menu_biome" ||
@@ -8190,6 +8204,7 @@ async function handleZodiComponentInteraction(interaction) {
       mc_menu_craft_armors: "craft_armors",
       mc_menu_craft_portals: "craft_portals",
       mc_menu_repair: "repair",
+      mc_menu_repair_shovels: "repair_shovels",
       mc_menu_explore: "explore",
       mc_menu_portals: "biome",
       mc_menu_biome: "biome",
@@ -8283,6 +8298,7 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_repair_tool_iron" ||
       interaction.customId === "mc_repair_tool_diamond" ||
       interaction.customId === "mc_repair_tool_netherite" ||
+      interaction.customId.startsWith("mc_repair_shovel_") ||
       interaction.customId === "mc_repair_axe_wood" ||
       interaction.customId === "mc_repair_axe_stone" ||
       interaction.customId === "mc_repair_axe_iron" ||
@@ -9067,6 +9083,24 @@ async function handleZodiComponentInteraction(interaction) {
       mc.netheriteScrap -= 1;
       mc.netheritePickaxeDurability = 360;
       notice = "🛠️ Pioche en netherite réparée.";
+    } else if (interaction.customId.startsWith("mc_repair_shovel_")) {
+      if (!mc.hasCraftingTable) return interaction.reply({ content: "❌ Il faut une table de craft pour réparer.", ephemeral: true });
+      const tier = interaction.customId.replace("mc_repair_shovel_", "");
+      const recipes = {
+        wood: { material: "wood", cost: 2, key: "hasWoodShovel", durability: "woodShovelDurability", max: 80, label: "bois" },
+        stone: { material: "stone", cost: 2, key: "hasStoneShovel", durability: "stoneShovelDurability", max: 120, label: "pierre" },
+        copper: { material: "copperIngot", cost: 2, key: "hasCopperShovel", durability: "copperShovelDurability", max: 160, label: "cuivre" },
+        iron: { material: "ironIngot", cost: 2, key: "hasIronShovel", durability: "ironShovelDurability", max: 180, label: "fer" },
+        gold: { material: "goldIngot", cost: 2, key: "hasGoldShovel", durability: "goldShovelDurability", max: 60, label: "or" },
+        diamond: { material: "diamonds", cost: 2, key: "hasDiamondShovel", durability: "diamondShovelDurability", max: 240, label: "diamant" },
+        netherite: { material: "netheriteScrap", cost: 1, key: "hasNetheriteShovel", durability: "netheriteShovelDurability", max: 300, label: "netherite" }
+      };
+      const recipe = recipes[tier];
+      if (!recipe || !mc[recipe.key]) return interaction.reply({ content: "❌ Tu ne possèdes pas cette pelle.", ephemeral: true });
+      if ((mc[recipe.material] || 0) < recipe.cost) return interaction.reply({ content: "❌ Matériaux insuffisants pour réparer cette pelle.", ephemeral: true });
+      mc[recipe.material] -= recipe.cost;
+      mc[recipe.durability] = recipe.max;
+      notice = "🛠️ Pelle en " + recipe.label + " réparée.";
     } else if (interaction.customId === "mc_repair_axe_wood") {
       if (!mc.hasCraftingTable) return interaction.reply({ content: "❌ Il faut une table de craft pour réparer.", ephemeral: true });
       if (!mc.hasWoodAxe) return interaction.reply({ content: "❌ Tu n'as pas de hache en bois.", ephemeral: true });
