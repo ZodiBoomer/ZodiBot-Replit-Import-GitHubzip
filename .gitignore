@@ -8,3 +8,6 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+
+# Donnees de memoire/runtime locales a Replit (ne jamais synchroniser)
+/data.json
