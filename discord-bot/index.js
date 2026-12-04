@@ -1,4 +1,4 @@
-// ==========================
+﻿// ==========================
 // IMPORTS
 // ==========================
 const { 
@@ -68,7 +68,7 @@ const zodiChatMemoryMap = new Map();
 const ZODI_CHAT_MEMORY_TTL_MS = 45 * 60 * 1000;
 const ZODI_OLLAMA_HISTORY_ITEMS = 10;
 const ZODI_OLLAMA_TIMEOUT_MS = Math.max(15000, Number(process.env.OLLAMA_TIMEOUT_MS) || 90000);
-const ZODI_OPENROUTER_TIMEOUT_MS = Math.max(15000, Number(process.env.OPENROUTER_TIMEOUT_MS) || 120000);
+const ZODI_OPENAI_TIMEOUT_MS = Math.max(15000, Number(process.env.OPENAI_TIMEOUT_MS) || 120000);
 const ZODI_BOT_DESCRIPTION = "PROPRIÉTAIRE DU BOT : zodiboomer\n\nCommande pour utiliser le bot\n[ Zodi / ]";
 const ZODI_DEFAULT_ACTIVITY_NAME = "Visual Studio Code";
 
@@ -875,7 +875,7 @@ const MC_CAVE_EXIT_FAIL_COOLDOWN_MS = 30 * 60 * 1000;
 const MC_CAVE_MINE_COOLDOWN_MIN_MS = 60 * 1000;
 const MC_CAVE_MINE_COOLDOWN_MAX_MS = 2 * 60 * 1000;
 const MC_DEATH_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;
-const MC_FLINT_FIND_CHANCE = 0.2;
+const MC_FLINT_FIND_CHANCE = 0.02;
 const MC_FOOD_DEFS = [
   { id: "beef", label: "Bœuf cuit", emoji: "🥩", key: "cookedBeef", heal: 20 },
   { id: "pork", label: "Porc cuit", emoji: "🍖", key: "cookedPork", heal: 18 },
@@ -904,6 +904,8 @@ const MC_OVERWORLD_BIOMES = [
   "champignon",
   "village"
 ];
+
+const MC_NETHER_BIOMES = ["terres désolées","forêt carmin","forêt biscornue","vallée des âmes","deltas de basalte"];
 
 const MC_MONSTERS = [
   { name: "Zombie", hp: 25, atkMin: 6, atkMax: 10 },
@@ -1490,15 +1492,16 @@ function initUser(id) {
   if (typeof mc.goldIngot !== "number") mc.goldIngot = 0;
   if (typeof mc.obsidian !== "number") mc.obsidian = 0;
   if (typeof mc.flint !== "number") mc.flint = 0;
-  if (typeof mc.gravel !== "number") mc.gravel = 0;
-  if (typeof mc.copperOre !== "number") mc.copperOre = 0;
-  if (typeof mc.copperIngot !== "number") mc.copperIngot = 0;
   if (typeof mc.emeralds !== "number") mc.emeralds = 0;
   if (typeof mc.blazeRods !== "number") mc.blazeRods = 0;
   if (typeof mc.enderPearls !== "number") mc.enderPearls = 0;
   if (typeof mc.eyesOfEnder !== "number") mc.eyesOfEnder = 0;
   if (typeof mc.ancientDebris !== "number") mc.ancientDebris = 0;
   if (typeof mc.netheriteScrap !== "number") mc.netheriteScrap = 0;
+  if (typeof mc.netheriteIngot !== "number") mc.netheriteIngot = 0;
+  if (typeof mc.fireResistUntil !== "number") mc.fireResistUntil = 0;
+  if (typeof mc.netheriteUpgradeTemplates !== "number") mc.netheriteUpgradeTemplates = 0;
+  for (const key of ["netherQuartz","glowstoneDust","netherGoldOre","blackstone","soulSand","netherWart","magmaCream","ghastTears","cryingObsidian","fireResistancePotions","piglinBarters","bastionsFound","fortressesFound","goldNuggets","netherBricks","witherSkeletonSkulls","witherKills"]) if (typeof mc[key] !== "number") mc[key] = 0;
   if (typeof mc.totems !== "number") mc.totems = 0;
   if (typeof mc.netherStars !== "number") mc.netherStars = 0;
   if (typeof mc.dragonKills !== "number") mc.dragonKills = 0;
@@ -1542,21 +1545,8 @@ function initUser(id) {
   if (typeof mc.hasIronAxe !== "boolean") mc.hasIronAxe = false;
   if (typeof mc.hasDiamondAxe !== "boolean") mc.hasDiamondAxe = false;
   if (typeof mc.hasNetheriteAxe !== "boolean") mc.hasNetheriteAxe = false;
-  if (typeof mc.hasWoodShovel !== "boolean") mc.hasWoodShovel = false;
-  if (typeof mc.hasStoneShovel !== "boolean") mc.hasStoneShovel = false;
-  if (typeof mc.hasCopperShovel !== "boolean") mc.hasCopperShovel = false;
-  if (typeof mc.hasIronShovel !== "boolean") mc.hasIronShovel = false;
-  if (typeof mc.hasGoldShovel !== "boolean") mc.hasGoldShovel = false;
-  if (typeof mc.hasDiamondShovel !== "boolean") mc.hasDiamondShovel = false;
-  if (typeof mc.hasNetheriteShovel !== "boolean") mc.hasNetheriteShovel = false;
-  if (mc.hasWoodShovel && typeof mc.woodShovelDurability !== "number") mc.woodShovelDurability = 80;
-  if (mc.hasStoneShovel && typeof mc.stoneShovelDurability !== "number") mc.stoneShovelDurability = 120;
-  if (mc.hasCopperShovel && typeof mc.copperShovelDurability !== "number") mc.copperShovelDurability = 160;
-  if (mc.hasIronShovel && typeof mc.ironShovelDurability !== "number") mc.ironShovelDurability = 180;
-  if (mc.hasGoldShovel && typeof mc.goldShovelDurability !== "number") mc.goldShovelDurability = 60;
-  if (mc.hasDiamondShovel && typeof mc.diamondShovelDurability !== "number") mc.diamondShovelDurability = 240;
-  if (mc.hasNetheriteShovel && typeof mc.netheriteShovelDurability !== "number") mc.netheriteShovelDurability = 300;
   if (typeof mc.hasNetherPortal !== "boolean") mc.hasNetherPortal = false;
+  if (typeof mc.netherBiome !== "string" || !MC_NETHER_BIOMES.includes(mc.netherBiome)) mc.netherBiome = MC_NETHER_BIOMES[0];
   if (typeof mc.hasEndPortal !== "boolean") mc.hasEndPortal = false;
   if (typeof mc.hasFlintAndSteel !== "boolean") mc.hasFlintAndSteel = false;
   if (typeof mc.currentBiome !== "string") mc.currentBiome = "forêt";
@@ -1974,16 +1964,6 @@ const MC_AXE_DEFS = [
   { id: "wood", key: "hasWoodAxe", durKey: "woodAxeDurability", bonus: 0, label: "bois" }
 ];
 
-const MC_SHOVEL_DEFS = [
-  { id: "netherite", key: "hasNetheriteShovel", durKey: "netheriteShovelDurability", label: "netherite", max: 300 },
-  { id: "diamond", key: "hasDiamondShovel", durKey: "diamondShovelDurability", label: "diamant", max: 240 },
-  { id: "iron", key: "hasIronShovel", durKey: "ironShovelDurability", label: "fer", max: 180 },
-  { id: "copper", key: "hasCopperShovel", durKey: "copperShovelDurability", label: "cuivre", max: 160 },
-  { id: "stone", key: "hasStoneShovel", durKey: "stoneShovelDurability", label: "pierre", max: 120 },
-  { id: "gold", key: "hasGoldShovel", durKey: "goldShovelDurability", label: "or", max: 60 },
-  { id: "wood", key: "hasWoodShovel", durKey: "woodShovelDurability", label: "bois", max: 80 }
-];
-
 const MC_SWORD_DEFS = [
   { id: "netherite", key: "netheriteSword", durKey: "netheriteSwordDurability", min: 18, max: 28, label: "netherite" },
   { id: "diamond", key: "diamondSword", durKey: "diamondSwordDurability", min: 14, max: 22, label: "diamant" },
@@ -2053,21 +2033,6 @@ function applyAxeDamage(mc, amount = 4, axeDef = null) {
   return "";
 }
 
-function getBestMinecraftShovel(mc) {
-  return MC_SHOVEL_DEFS.find(def => mc[def.key] && (mc[def.durKey] || 0) > 0) || null;
-}
-
-function applyMinecraftShovelDamage(mc, amount = 1, shovelDef = null) {
-  const def = shovelDef || getBestMinecraftShovel(mc);
-  if (!def) return "";
-  mc[def.durKey] = Math.max(0, (mc[def.durKey] || 0) - amount);
-  if (mc[def.durKey] <= 0) {
-    mc[def.key] = false;
-    return "Ta pelle en " + def.label + " s'est cassée.";
-  }
-  return "";
-}
-
 function getMinecraftSwordStats(mc) {
   return MC_SWORD_DEFS.find(opt => mc[opt.key] && (mc[opt.durKey] || 0) > 0) || null;
 }
@@ -2117,18 +2082,16 @@ function applyMinecraftDamage(mc, rawDamage) {
 }
 
 function rollMinecraftCaveVein(world) {
-  if ((world === "overworld" || world === "nether") && Math.random() < 0.2) {
-    return { id: "gravel", required: 0, min: 1, max: 1, label: "gravier", remaining: 1 + Math.floor(Math.random() * 5) };
-  }
   if (world === "overworld" && Math.random() < 0.002) {
     return { id: "obsidian", required: 4, min: 1, max: 1, label: "obsidienne", remaining: 1 };
   }
   const pool = world === "nether"
     ? [
-      { id: "ancientDebris", required: 3, min: 1, max: 1, label: "débris ancien" },
-      { id: "goldOre", required: 2, min: 1, max: 2, label: "minerai d'or" },
-      { id: "coal", required: 1, min: 1, max: 3, label: "charbon" },
-      { id: "stone", required: 1, min: 2, max: 5, label: "pierre" }
+      { id: "ancientDebris", required: 4, min: 1, max: 1, label: "débris antique" },
+      { id: "netherQuartz", required: 2, min: 2, max: 5, label: "quartz du Nether" },
+      { id: "netherGoldOre", required: 2, min: 1, max: 3, label: "minerai d'or du Nether" },
+      { id: "blackstone", required: 1, min: 2, max: 5, label: "pierre noire" },
+      { id: "soulSand", required: 1, min: 1, max: 4, label: "sable des âmes" }
     ]
     : world === "end"
     ? [
@@ -2140,7 +2103,6 @@ function rollMinecraftCaveVein(world) {
       { id: "stone", required: 1, min: 2, max: 5, label: "pierre" },
       { id: "coal", required: 1, min: 1, max: 3, label: "charbon" },
       { id: "ironOre", required: 2, min: 1, max: 3, label: "minerai de fer" },
-      { id: "copperOre", required: 1, min: 1, max: 4, label: "minerai de cuivre" },
       { id: "goldOre", required: 2, min: 1, max: 2, label: "minerai d'or" },
       { id: "diamonds", required: 3, min: 1, max: 1, label: "diamant" }
     ];
@@ -2156,6 +2118,17 @@ function maybeStartMinecraftEncounter(mc) {
   const isNight = Boolean(mc.isNight);
   const canSpawnAnimals = mc.world === "overworld" && !mc.inCave && getMinecraftBiomeCategory(mc.currentBiome) !== "océan";
   const roll = Math.random();
+  if (mc.world === "nether") {
+    const pools = {
+      "terres désolées": [{name:"Piglin",hp:42,atkMin:7,atkMax:12,drops:{goldNuggets:2}},{name:"Piglin zombifié",hp:38,atkMin:6,atkMax:10,drops:{goldNuggets:1}},{name:"Ghast",hp:55,atkMin:10,atkMax:16,drops:{ghastTears:1}},{name:"Cube de magma",hp:32,atkMin:6,atkMax:11,drops:{magmaCream:1}}],
+      "forêt carmin": [{name:"Hoglin",hp:58,atkMin:10,atkMax:16,drops:{rawPork:2}},{name:"Piglin",hp:42,atkMin:7,atkMax:12,drops:{goldNuggets:2}}],
+      "forêt biscornue": [{name:"Enderman",hp:50,atkMin:9,atkMax:14,drops:{enderPearls:1}}],
+      "vallée des âmes": [{name:"Ghast",hp:55,atkMin:10,atkMax:16,drops:{ghastTears:1}},{name:"Squelette",hp:34,atkMin:7,atkMax:12,drops:{coal:1}}],
+      "deltas de basalte": [{name:"Cube de magma",hp:42,atkMin:8,atkMax:14,drops:{magmaCream:2}}]
+    };
+    if (roll < 0.42) { let mob=pickRandom(pools[mc.netherBiome] || pools["terres désolées"]); if ((mc.fortressesFound || 0)>0 && Math.random()<0.28) mob=pickRandom([{name:"Blaze",hp:48,atkMin:9,atkMax:15,drops:{blazeRods:1}},{name:"Wither squelette",hp:62,atkMin:12,atkMax:18,drops:{witherSkeletonSkulls:Math.random()<0.035?1:0}}]); else if ((mc.bastionsFound || 0)>0 && Math.random()<0.2) mob={name:"Piglin brute",hp:72,atkMin:14,atkMax:21,drops:{goldNuggets:4}}; mc.encounter={type:"monster",name:mob.name,hp:mob.hp,maxHp:mob.hp,atkMin:mob.atkMin,atkMax:mob.atkMax,drops:mob.drops}; return "⚔️ Un " + mob.name + " apparaît dans le Nether (" + mob.hp + " PV) !"; }
+    return "";
+  }
   if (isNight) {
     if (roll < 0.6) {
       const mob = pickRandom(MC_MONSTERS);
@@ -2221,7 +2194,7 @@ function getMinecraftActionState(mc) {
   const hasCaveVein = mc.caveVein && (mc.caveMineRemaining || 0) > 0;
   const selectedPickaxe = getSelectedPickaxeDef(mc);
   const selectedPickaxeTier = selectedPickaxe ? selectedPickaxe.tier : 0;
-  const canMineCave = inCave && hasCaveVein && caveMineWaitMs <= 0 && (mc.caveVein?.id === "gravel" || selectedPickaxeTier >= (mc.caveVein?.required || 1));
+  const canMineCave = inCave && hasCaveVein && caveMineWaitMs <= 0 && selectedPickaxeTier >= (mc.caveVein?.required || 1);
   const canSmeltMeat = mc.hasFurnace && ((mc.rawBeef || 0) > 0 || (mc.rawMutton || 0) > 0 || (mc.rawPork || 0) > 0 || (mc.rawChicken || 0) > 0) && (mc.coal || 0) > 0;
   const canSmeltBeef = mc.hasFurnace && (mc.rawBeef || 0) > 0 && (mc.coal || 0) > 0;
   const canSmeltMutton = mc.hasFurnace && (mc.rawMutton || 0) > 0 && (mc.coal || 0) > 0;
@@ -2244,7 +2217,7 @@ function getMinecraftActionState(mc) {
     canCaveExit: inCave && caveExitWaitMs <= 0,
     caveMineWaitMs,
     biomeWaitMs,
-    canChangeBiome: !inEncounter && !inCave && biomeWaitMs <= 0 && world === "overworld",
+    canChangeBiome: !inEncounter && !inCave && biomeWaitMs <= 0 && (world === "overworld" || world === "nether"),
     canChangeWorld: !inEncounter && !inCave && biomeWaitMs <= 0,
     plantWaitMs,
     canPlant: !inEncounter && plantWaitMs <= 0,
@@ -2252,6 +2225,7 @@ function getMinecraftActionState(mc) {
     canMineCave,
     hasCaveVein,
     canCraftPlanks: mc.wood >= 1,
+    canCraftNetheriteIngot: (mc.netheriteScrap || 0) >= 4 && (mc.goldIngot || 0) >= 4,
     canCraftTable: mc.planks >= 4 && !mc.hasCraftingTable,
     canCraftSticks: mc.hasCraftingTable && mc.planks >= 2,
     canCraftWoodPickaxe: mc.hasCraftingTable && mc.planks >= 3 && mc.sticks >= 2 && !mc.hasWoodPickaxe,
@@ -2259,7 +2233,6 @@ function getMinecraftActionState(mc) {
     canCraftFlintSteel: mc.ironIngot >= 1 && (mc.flint || 0) >= 1 && !mc.hasFlintAndSteel,
     canSmeltIron: mc.hasFurnace && mc.ironOre >= 1 && mc.coal >= 1,
     canSmeltGold: mc.hasFurnace && mc.goldOre >= 1 && mc.coal >= 1,
-    canSmeltCopper: mc.hasFurnace && mc.copperOre >= 1 && mc.coal >= 1,
     canSmeltNetherite: mc.hasFurnace && world === "nether" && mc.ancientDebris >= 1 && mc.coal >= 2,
     canSmeltMeat,
     canSmeltBeef,
@@ -2275,19 +2248,12 @@ function getMinecraftActionState(mc) {
     canCraftStonePickaxe: mc.hasCraftingTable && mc.stone >= 3 && mc.sticks >= 2 && !mc.hasStonePickaxe,
     canCraftIronPickaxe: mc.hasCraftingTable && mc.ironIngot >= 3 && mc.sticks >= 2 && !mc.hasIronPickaxe,
     canCraftDiamondPickaxe: mc.hasCraftingTable && mc.diamonds >= 3 && mc.sticks >= 2 && !mc.hasDiamondPickaxe,
-    canCraftNetheritePickaxe: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 2 && !mc.hasNetheritePickaxe,
+    canCraftNetheritePickaxe: mc.hasCraftingTable && mc.hasDiamondPickaxe && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.hasNetheritePickaxe,
     canCraftWoodAxe: mc.hasCraftingTable && mc.planks >= 3 && mc.sticks >= 2 && !mc.hasWoodAxe,
     canCraftStoneAxe: mc.hasCraftingTable && mc.stone >= 3 && mc.sticks >= 2 && !mc.hasStoneAxe,
     canCraftIronAxe: mc.hasCraftingTable && mc.ironIngot >= 3 && mc.sticks >= 2 && !mc.hasIronAxe,
     canCraftDiamondAxe: mc.hasCraftingTable && mc.diamonds >= 3 && mc.sticks >= 2 && !mc.hasDiamondAxe,
-    canCraftNetheriteAxe: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 2 && !mc.hasNetheriteAxe,
-    canCraftWoodShovel: mc.hasCraftingTable && mc.planks >= 1 && mc.sticks >= 2 && !mc.hasWoodShovel,
-    canCraftStoneShovel: mc.hasCraftingTable && mc.stone >= 1 && mc.sticks >= 2 && !mc.hasStoneShovel,
-    canCraftCopperShovel: mc.hasCraftingTable && mc.copperIngot >= 1 && mc.sticks >= 2 && !mc.hasCopperShovel,
-    canCraftIronShovel: mc.hasCraftingTable && mc.ironIngot >= 1 && mc.sticks >= 2 && !mc.hasIronShovel,
-    canCraftGoldShovel: mc.hasCraftingTable && mc.goldIngot >= 1 && mc.sticks >= 2 && !mc.hasGoldShovel,
-    canCraftDiamondShovel: mc.hasCraftingTable && mc.diamonds >= 1 && mc.sticks >= 2 && !mc.hasDiamondShovel,
-    canCraftNetheriteShovel: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 2 && !mc.hasNetheriteShovel,
+    canCraftNetheriteAxe: mc.hasCraftingTable && mc.hasDiamondAxe && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.hasNetheriteAxe,
     canRepairTool: (mc.hasWoodPickaxe && mc.wood >= 3) || (mc.hasStonePickaxe && mc.stone >= 6) || (mc.hasIronPickaxe && (mc.ironIngot >= 3 || mc.netheriteScrap >= 1)) || (mc.hasDiamondPickaxe && mc.diamonds >= 2) || (mc.hasNetheritePickaxe && mc.netheriteScrap >= 1),
     canBuildNetherPortal: mc.obsidian >= 12 && !mc.hasNetherPortalFrame && !mc.hasNetherPortal,
     canLightNetherPortal: Boolean(mc.hasNetherPortalFrame) && Boolean(mc.hasFlintAndSteel) && !mc.hasNetherPortal,
@@ -2299,7 +2265,7 @@ function getMinecraftActionState(mc) {
     canCraftStoneSword: mc.hasCraftingTable && mc.stone >= 2 && mc.sticks >= 1 && !mc.stoneSword,
     canCraftIronSword: mc.hasCraftingTable && mc.ironIngot >= 2 && mc.sticks >= 1 && !mc.ironSword,
     canCraftDiamondSword: mc.hasCraftingTable && mc.diamonds >= 2 && mc.sticks >= 1 && !mc.diamondSword,
-    canCraftNetheriteSword: mc.hasCraftingTable && mc.netheriteScrap >= 2 && mc.sticks >= 1 && !mc.netheriteSword,
+    canCraftNetheriteSword: mc.hasCraftingTable && mc.diamondSword && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.netheriteSword,
     canCraftIronHelmet: mc.hasCraftingTable && mc.ironIngot >= 5 && !mc.ironHelmet,
     canCraftIronChest: mc.hasCraftingTable && mc.ironIngot >= 8 && !mc.ironChestplate,
     canCraftIronLegs: mc.hasCraftingTable && mc.ironIngot >= 7 && !mc.ironLeggings,
@@ -2308,10 +2274,10 @@ function getMinecraftActionState(mc) {
     canCraftDiamondChest: mc.hasCraftingTable && mc.diamonds >= 8 && !mc.diamondChestplate,
     canCraftDiamondLegs: mc.hasCraftingTable && mc.diamonds >= 7 && !mc.diamondLeggings,
     canCraftDiamondBoots: mc.hasCraftingTable && mc.diamonds >= 4 && !mc.diamondBoots,
-    canCraftNetheriteHelmet: mc.hasCraftingTable && mc.netheriteScrap >= 2 && !mc.netheriteHelmet,
-    canCraftNetheriteChest: mc.hasCraftingTable && mc.netheriteScrap >= 2 && !mc.netheriteChestplate,
-    canCraftNetheriteLegs: mc.hasCraftingTable && mc.netheriteScrap >= 2 && !mc.netheriteLeggings,
-    canCraftNetheriteBoots: mc.hasCraftingTable && mc.netheriteScrap >= 2 && !mc.netheriteBoots,
+    canCraftNetheriteHelmet: mc.hasCraftingTable && mc.diamondHelmet && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.netheriteHelmet,
+    canCraftNetheriteChest: mc.hasCraftingTable && mc.diamondChestplate && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.netheriteChestplate,
+    canCraftNetheriteLegs: mc.hasCraftingTable && mc.diamondLeggings && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.netheriteLeggings,
+    canCraftNetheriteBoots: mc.hasCraftingTable && mc.diamondBoots && mc.netheriteIngot >= 1 && mc.netheriteUpgradeTemplates >= 1 && !mc.netheriteBoots,
     canPlantPotato: mc.potatoes >= 1,
     canPlantPumpkin: mc.pumpkinSeeds >= 1,
     canPlantWheat: mc.wheatSeeds >= 1,
@@ -2339,7 +2305,7 @@ function buildMinecraftView(userId) {
   normalizeMinecraftWorld(mc);
   const st = getMinecraftActionState(mc);
   const worldLabel = getMinecraftWorldLabel(mc.world || "overworld");
-  const biomeLabel = (mc.world === "overworld") ? mc.currentBiome : "-";
+  const biomeLabel = mc.world === "overworld" ? mc.currentBiome : (mc.world === "nether" ? (mc.netherBiome || "terres désolées") : "-");
   const cyclePos = (mc.actionCount || 0) % MC_ACTIONS_PER_CYCLE;
   const timeLabel = mc.isNight ? "Nuit" : "Jour";
   const harvestWait = mc.harvestReadyAt && mc.harvestReadyAt > Date.now() ? formatShortDuration(mc.harvestReadyAt - Date.now()) : "Disponible";
@@ -2357,14 +2323,7 @@ function buildMinecraftView(userId) {
     mc.hasStoneAxe ? `Hache pierre ${mc.stoneAxeDurability || 0}/120` : null,
     mc.hasIronAxe ? `Hache fer ${mc.ironAxeDurability || 0}/180` : null,
     mc.hasDiamondAxe ? `Hache diamant ${mc.diamondAxeDurability || 0}/240` : null,
-    mc.hasNetheriteAxe ? `Hache netherite ${mc.netheriteAxeDurability || 0}/300` : null,
-    mc.hasWoodShovel ? `Pelle bois ${mc.woodShovelDurability || 0}/80` : null,
-    mc.hasStoneShovel ? `Pelle pierre ${mc.stoneShovelDurability || 0}/120` : null,
-    mc.hasCopperShovel ? `Pelle cuivre ${mc.copperShovelDurability || 0}/160` : null,
-    mc.hasIronShovel ? `Pelle fer ${mc.ironShovelDurability || 0}/180` : null,
-    mc.hasGoldShovel ? `Pelle or ${mc.goldShovelDurability || 0}/60` : null,
-    mc.hasDiamondShovel ? `Pelle diamant ${mc.diamondShovelDurability || 0}/240` : null,
-    mc.hasNetheriteShovel ? `Pelle netherite ${mc.netheriteShovelDurability || 0}/300` : null
+    mc.hasNetheriteAxe ? `Hache netherite ${mc.netheriteAxeDurability || 0}/300` : null
   ].filter(Boolean).join("\n") || "Aucun";
   const weaponText = [
     mc.woodSword ? `Épée bois ${mc.woodSwordDurability || 0}/60` : null,
@@ -2407,7 +2366,8 @@ function buildMinecraftView(userId) {
       { name: "⛏️ Outils", value: toolText, inline: false },
       { name: "🗡️ Armes", value: weaponText, inline: false },
       { name: "🪵 Ressources", value: `Bois ${mc.wood} | Planches ${mc.planks} | Bâtons ${mc.sticks}`, inline: false },
-      { name: "⛏️ Minerais", value: `Pierre ${mc.stone} | Gravier ${mc.gravel || 0} | Charbon ${mc.coal} | Fer ${mc.ironOre} | Cuivre ${mc.copperOre || 0} (lingots ${mc.copperIngot || 0}) | Or ${mc.goldOre || 0} | Diamants ${mc.diamonds} | Obsidienne ${mc.obsidian} | Silex ${mc.flint || 0}`, inline: false },
+      { name: "⛏️ Minerais", value: `Pierre ${mc.stone} | Charbon ${mc.coal} | Fer ${mc.ironOre} | Or ${mc.goldOre || 0} | Diamants ${mc.diamonds} | Obsidienne ${mc.obsidian} | Silex ${mc.flint || 0}`, inline: false },
+      { name: "🔥 Ressources du Nether", value: `Quartz ${mc.netherQuartz || 0} | Glowstone ${mc.glowstoneDust || 0} | Or du Nether ${mc.netherGoldOre || 0} | Pierre noire ${mc.blackstone || 0} | Sable des âmes ${mc.soulSand || 0} | Verrues ${mc.netherWart || 0}\\nCrème magma ${mc.magmaCream || 0} | Larmes Ghast ${mc.ghastTears || 0} | Obsidienne pleureuse ${mc.cryingObsidian || 0} | Potions feu ${mc.fireResistancePotions || 0}\\nDébris antiques ${mc.ancientDebris || 0} | Fragments ${mc.netheriteScrap || 0} | Lingots ${mc.netheriteIngot || 0} | Modèles ${mc.netheriteUpgradeTemplates || 0}`, inline: false },
       { name: "🍖 Viandes", value: `Crues bœuf ${mc.rawBeef} | mouton ${mc.rawMutton} | porc ${mc.rawPork} | poulet ${mc.rawChicken}\nCuites bœuf ${mc.cookedBeef} | mouton ${mc.cookedMutton} | porc ${mc.cookedPork} | poulet ${mc.cookedChicken}`, inline: false },
       { name: "🌾 Plantation", value: `Planté: blé ${mc.plantedWheat} | patate ${mc.plantedPotatoes} | citrouille ${mc.plantedPumpkins}\ncarotte ${mc.plantedCarrots} | betterave ${mc.plantedBeetroots}\nRécolte: ${harvestWait}`, inline: false },
       { name: "⏳ Cooldowns", value: `Explorer: ${formatCd(st.exploreWaitMs)}\nStructure: ${formatCd(st.structureWaitMs)}\nGrotte: ${formatCd(st.caveSearchWaitMs)}\nContinuer grotte: ${formatCd(st.caveContinueWaitMs)}\nSortie grotte: ${formatCd(st.caveExitWaitMs)}\nMinage: ${formatCd(st.caveMineWaitMs)}\nChanger de biome/monde: ${formatCd(st.biomeWaitMs)}\nPlantation: ${formatCd(st.plantWaitMs)}`, inline: false },
@@ -2423,7 +2383,7 @@ function buildMinecraftView(userId) {
     new ButtonBuilder().setCustomId("mc_menu_craft").setLabel("🛠️ Crafter").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("mc_menu_explore").setLabel("🧭 Explorer").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("mc_menu_furnace").setLabel("🔥 Four").setStyle(ButtonStyle.Danger).setDisabled(!mc.hasFurnace),
-    new ButtonBuilder().setCustomId("mc_menu_farm").setLabel("🌾 Plantation").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("mc_menu_farm").setLabel("🌾 Plantation").setStyle(ButtonStyle.Success).setDisabled(mc.world !== "overworld"),
     new ButtonBuilder().setCustomId("mc_menu_biome").setLabel("🗺️ Changer de biome").setStyle(ButtonStyle.Secondary).setDisabled(st.inCave || st.isDead)
   );
   const row2 = new ActionRowBuilder().addComponents(
@@ -2436,6 +2396,7 @@ function buildMinecraftView(userId) {
     buildRefreshButton()
   );
   const components = [row1, row2];
+  if (mc.world === "nether") components.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("mc_menu_nether").setLabel("🔥 Actions du Nether").setStyle(ButtonStyle.Danger)));
   if (st.canVillageSell || st.canVillageBuy) {
     const row3 = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_menu_trade").setLabel("💱 Échanger").setStyle(ButtonStyle.Primary)
@@ -2459,17 +2420,16 @@ function buildMinecraftSubmenuView(userId, menuId) {
   const st = getMinecraftActionState(mc);
   const menuLabels = {
     craft: "Crafter",
+    nether: "Exploration du Nether",
     craft_items: "Objets",
     craft_tools: "Outils",
     craft_swords: "Épées",
     craft_pickaxes: "Pioches",
     craft_axes: "Haches",
-    craft_shovels: "Pelles",
     craft_weapons: "Épées",
     craft_armors: "Armures",
     craft_portals: "Portail",
     repair: "Réparer",
-    repair_shovels: "Réparer les pelles",
     furnace: "Four",
     explore: "Exploration",
     travel: "Changer de biome",
@@ -2493,7 +2453,21 @@ function buildMinecraftSubmenuView(userId, menuId) {
     .setColor(0x2ecc71);
   let rows = [];
   let skipDefaultNav = false;
-  if (menuId === "craft") {
+  if (menuId === "nether") {
+    rows = [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_explore").setLabel("🧭 Explorer").setStyle(ButtonStyle.Success).setDisabled(!st.canExplore),
+      new ButtonBuilder().setCustomId("mc_find_structure").setLabel("🏰 Chercher une structure").setStyle(ButtonStyle.Primary).setDisabled(!st.canFindStructure),
+      new ButtonBuilder().setCustomId("mc_nether_barter").setLabel("🐷 Troc piglin (1 or)").setStyle(ButtonStyle.Success).setDisabled((mc.goldIngot || 0) < 1),
+      new ButtonBuilder().setCustomId("mc_nether_biome").setLabel("🗺️ Changer de biome").setStyle(ButtonStyle.Secondary).setDisabled(!st.canChangeBiome),
+      new ButtonBuilder().setCustomId("mc_menu_world").setLabel("🌍 Changer de monde").setStyle(ButtonStyle.Secondary)
+    ), new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("mc_nether_craft_ingot").setLabel("💎 Forger 1 lingot (4 fragments + 4 or)").setStyle(ButtonStyle.Danger).setDisabled(!st.canCraftNetheriteIngot),
+      new ButtonBuilder().setCustomId("mc_nether_summon_wither").setLabel("☠️ Invoquer le Wither (3 crânes + 4 sable)").setStyle(ButtonStyle.Danger).setDisabled((mc.witherSkeletonSkulls || 0)<3 || (mc.soulSand || 0)<4 || Boolean(mc.encounter)),
+      new ButtonBuilder().setCustomId("mc_nether_drink_fire_resistance").setLabel("🧪 Boire résistance au feu").setStyle(ButtonStyle.Success).setDisabled((mc.fireResistancePotions || 0)<1),
+      new ButtonBuilder().setCustomId("mc_menu_furnace").setLabel("🔥 Four").setStyle(ButtonStyle.Primary).setDisabled(!mc.hasFurnace),
+      new ButtonBuilder().setCustomId("mc_menu_explore").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
+    )];
+  } else if (menuId === "craft") {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_menu_craft_items").setLabel("🧱 Objets").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("mc_menu_craft_tools").setLabel("🧰 Outils").setStyle(ButtonStyle.Success).setDisabled(!mc.hasCraftingTable),
@@ -2515,7 +2489,6 @@ function buildMinecraftSubmenuView(userId, menuId) {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_menu_craft_pickaxes").setLabel("⛏️ Pioches").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("mc_menu_craft_axes").setLabel("🪓 Haches").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("mc_menu_craft_shovels").setLabel("🪏 Pelles").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("mc_menu_repair").setLabel("🛠️ Réparation").setStyle(ButtonStyle.Secondary)
     )];
   } else if (menuId === "craft_swords" || menuId === "craft_weapons") {
@@ -2533,17 +2506,6 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_craft_iron_pickaxe").setLabel("⛏️ Pioche fer").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftIronPickaxe),
       new ButtonBuilder().setCustomId("mc_craft_diamond_pickaxe").setLabel("⛏️ Pioche diamant").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftDiamondPickaxe),
       new ButtonBuilder().setCustomId("mc_craft_netherite_pickaxe").setLabel("⛏️ Pioche netherite").setStyle(ButtonStyle.Danger).setDisabled(!st.canCraftNetheritePickaxe)
-    )];
-  } else if (menuId === "craft_shovels") {
-    rows = [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("mc_craft_shovel_wood").setLabel("🪏 Pelle bois").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftWoodShovel),
-      new ButtonBuilder().setCustomId("mc_craft_shovel_stone").setLabel("🪏 Pelle pierre").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftStoneShovel),
-      new ButtonBuilder().setCustomId("mc_craft_shovel_copper").setLabel("🪏 Pelle cuivre").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftCopperShovel),
-      new ButtonBuilder().setCustomId("mc_craft_shovel_iron").setLabel("🪏 Pelle fer").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftIronShovel),
-      new ButtonBuilder().setCustomId("mc_craft_shovel_gold").setLabel("🪏 Pelle or").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftGoldShovel)
-    ), new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("mc_craft_shovel_diamond").setLabel("🪏 Pelle diamant").setStyle(ButtonStyle.Primary).setDisabled(!st.canCraftDiamondShovel),
-      new ButtonBuilder().setCustomId("mc_craft_shovel_netherite").setLabel("🪏 Pelle netherite").setStyle(ButtonStyle.Danger).setDisabled(!st.canCraftNetheriteShovel)
     )];
   } else if (menuId === "craft_axes") {
     rows = [new ActionRowBuilder().addComponents(
@@ -2602,8 +2564,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_repair_tool_iron").setLabel(ironLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasIronPickaxe)
     ), new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_repair_tool_diamond").setLabel(diamondLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasDiamondPickaxe),
-      new ButtonBuilder().setCustomId("mc_repair_tool_netherite").setLabel(netheriteLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheritePickaxe),
-      new ButtonBuilder().setCustomId("mc_menu_repair_shovels").setLabel("🪏 Réparer pelles").setStyle(ButtonStyle.Secondary)
+      new ButtonBuilder().setCustomId("mc_repair_tool_netherite").setLabel(netheriteLabel).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheritePickaxe)
     ), new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_repair_axe_wood").setLabel(axeLabels[0]).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasWoodAxe),
       new ButtonBuilder().setCustomId("mc_repair_axe_stone").setLabel(axeLabels[1]).setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasStoneAxe),
@@ -2621,22 +2582,10 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_repair_armor_diamond").setLabel("🛡️ Armure diamant").setStyle(ButtonStyle.Secondary).setDisabled(!(mc.diamondHelmet || mc.diamondChestplate || mc.diamondLeggings || mc.diamondBoots)),
       new ButtonBuilder().setCustomId("mc_repair_armor_netherite").setLabel("🛡️ Armure netherite").setStyle(ButtonStyle.Secondary).setDisabled(!(mc.netheriteHelmet || mc.netheriteChestplate || mc.netheriteLeggings || mc.netheriteBoots))
     )];
-  } else if (menuId === "repair_shovels") {
-    rows = [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("mc_repair_shovel_wood").setLabel("🪏 Bois").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasWoodShovel),
-      new ButtonBuilder().setCustomId("mc_repair_shovel_stone").setLabel("🪏 Pierre").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasStoneShovel),
-      new ButtonBuilder().setCustomId("mc_repair_shovel_copper").setLabel("🪏 Cuivre").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasCopperShovel),
-      new ButtonBuilder().setCustomId("mc_repair_shovel_iron").setLabel("🪏 Fer").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasIronShovel),
-      new ButtonBuilder().setCustomId("mc_repair_shovel_gold").setLabel("🪏 Or").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasGoldShovel)
-    ), new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("mc_repair_shovel_diamond").setLabel("🪏 Diamant").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasDiamondShovel),
-      new ButtonBuilder().setCustomId("mc_repair_shovel_netherite").setLabel("🪏 Netherite").setStyle(ButtonStyle.Secondary).setDisabled(!mc.hasNetheriteShovel)
-    )];
   } else if (menuId === "furnace") {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_smelt_iron").setLabel("🔥 Fondre fer").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltIron),
       new ButtonBuilder().setCustomId("mc_smelt_gold").setLabel("🔥 Fondre or").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltGold),
-      new ButtonBuilder().setCustomId("mc_smelt_copper").setLabel("🔥 Fondre cuivre").setStyle(ButtonStyle.Success).setDisabled(!st.canSmeltCopper),
       new ButtonBuilder().setCustomId("mc_smelt_netherite").setLabel("🔥 Fondre débris").setStyle(ButtonStyle.Danger).setDisabled(!st.canSmeltNetherite),
       new ButtonBuilder().setCustomId("mc_smelt_beef").setLabel("🍖 Cuire bœuf").setStyle(ButtonStyle.Primary).setDisabled(!st.canSmeltBeef)
     ), new ActionRowBuilder().addComponents(
@@ -2647,7 +2596,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
   } else if (menuId === "explore") {
     if (st.inCave) {
       rows = [new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("mc_cave_mine").setLabel(mc.caveVein?.id === "gravel" ? "🪨 Casser gravier" : "⛏️ Miner").setStyle(ButtonStyle.Primary).setDisabled(!st.canMineCave),
+        new ButtonBuilder().setCustomId("mc_cave_mine").setLabel("⛏️ Miner").setStyle(ButtonStyle.Primary).setDisabled(!st.canMineCave),
         new ButtonBuilder().setCustomId("mc_cave_continue").setLabel("🧭 Continuer").setStyle(ButtonStyle.Success).setDisabled(!st.canCaveContinue),
         new ButtonBuilder().setCustomId("mc_cave_exit").setLabel("🚪 Sortir").setStyle(ButtonStyle.Secondary).setDisabled(!st.canCaveExit),
         new ButtonBuilder().setCustomId("mc_menu_equip_pickaxe").setLabel("🧰 Choisir pioche").setStyle(ButtonStyle.Secondary)
@@ -4232,10 +4181,9 @@ function buildRefreshButton() {
 function buildMainMenuView() {
   const embed = new EmbedBuilder()
     .setTitle("\u{1F916} Zodi - Menu Principal")
-    .setDescription("\u{1F4AC} Discuter avec Zodi\n\u{1F3AE} Jeux");
+    .setDescription("\u{1F3AE} Jeux");
 
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_zodi_chat").setLabel("\u{1F4AC} Discuter avec Zodi").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F3AE} Jeux").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("admin_entry").setLabel("\u{1F512} Admin").setStyle(ButtonStyle.Danger)
   );
@@ -6835,14 +6783,65 @@ zodiClient.on("messageCreate", msg => {
   handleBotIncomingMessage(msg).catch(e => console.error("Présence automatique :", e));
 });
 
+// Mention native du bot : déclenche la conversation IA dans les serveurs et les DM.
 zodiClient.on("messageCreate", async msg => {
-  if (!msg.guild || msg.author.bot) return;
+  if (msg.author.bot || msg.webhookId || !zodiClient.user) return;
+  if (!msg.mentions?.users?.has(zodiClient.user.id)) return;
 
-  try { updateFalseOfflineFlag(msg.author.id, msg.member?.presence?.status || "offline"); } catch (e) {}
+  if (maintenanceModeEnabled && !isAdminUser(msg.author.id)) {
+    await msg.reply({ content: "🛠️ Le bot est en maintenance.", allowedMentions: { repliedUser: false } }).catch(() => {});
+    return;
+  }
 
-  if (!msg.content.startsWith("Zodi ")) return;
+  const prompt = String(msg.content || "")
+    .replace(new RegExp("<@!?" + zodiClient.user.id + ">", "g"), " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
-  const cmd = msg.content.slice(5).trim().toLowerCase();
+  if (!prompt) {
+    await msg.reply({ content: "Je t'écoute ! Écris ton message après ma mention.", allowedMentions: { repliedUser: false } }).catch(() => {});
+    return;
+  }
+
+  try {
+    await msg.channel.sendTyping?.().catch(() => {});
+    const answer = await buildZodiChatReply({
+      userId: msg.author.id,
+      prompt,
+      requestedTopic: "free"
+    });
+    const chunks = [];
+    let remaining = String(answer || "");
+    while (remaining.length > 0) {
+      chunks.push(remaining.slice(0, 1900));
+      remaining = remaining.slice(1900);
+    }
+    if (!chunks.length) chunks.push("Je n'ai pas réussi à formuler une réponse.");
+    await msg.reply({ content: chunks.shift(), allowedMentions: { parse: [], repliedUser: false } });
+    for (const chunk of chunks) {
+      await msg.channel.send({ content: chunk, allowedMentions: { parse: [] } });
+    }
+  } catch (e) {
+    console.error("Mention IA Zodi :", e?.message || e);
+    await msg.reply({
+      content: "❌ Je n'arrive pas à joindre l'IA pour le moment. Réessaie dans un instant.",
+      allowedMentions: { repliedUser: false }
+    }).catch(() => {});
+  }
+});
+
+zodiClient.on("messageCreate", async msg => {
+  if (msg.author.bot || msg.webhookId) return;
+
+  const commandMatch = String(msg.content || "").match(/^zodi\s+([\s\S]*)$/i);
+  if (!commandMatch) return;
+  const cmd = commandMatch[1].trim().toLowerCase();
+
+  if (msg.guild) {
+    try { updateFalseOfflineFlag(msg.author.id, msg.member?.presence?.status || "offline"); } catch (e) {}
+  } else if (cmd !== "/") {
+    return;
+  }
   if (maintenanceModeEnabled && !isAdminUser(msg.author.id)) {
     try { await msg.reply("🛠️ Le bot est en maintenance."); } catch (e) {}
     return;
@@ -6878,6 +6877,9 @@ zodiClient.on("messageCreate", async msg => {
     if (menuMsg?.id) zodiOwnerMap.set(menuMsg.id, msg.author.id);
     return msg.delete().catch(() => {});
   }
+
+  // Les autres commandes restent réservées aux salons de serveur.
+  if (!msg.guild) return;
 
   // (Le menu admin texte "/2" a été retiré et utilise le bouton Admin dans le menu principal.)
 
@@ -8230,7 +8232,8 @@ async function handleZodiComponentInteraction(interaction) {
     return interaction.update({ embeds: [view.embed], components: view.components });
   }
 
-  if (interaction.customId === "mc_menu_craft" ||
+  if (interaction.customId === "mc_menu_nether" ||
+      interaction.customId === "mc_menu_craft" ||
       interaction.customId === "mc_menu_craft_items" ||
       interaction.customId === "mc_menu_craft_tools" ||
       interaction.customId === "mc_menu_craft_weapons" ||
@@ -8238,10 +8241,8 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_menu_craft_swords" ||
       interaction.customId === "mc_menu_craft_pickaxes" ||
       interaction.customId === "mc_menu_craft_axes" ||
-      interaction.customId === "mc_menu_craft_shovels" ||
       interaction.customId === "mc_menu_craft_portals" ||
       interaction.customId === "mc_menu_repair" ||
-      interaction.customId === "mc_menu_repair_shovels" ||
       interaction.customId === "mc_menu_explore" ||
       interaction.customId === "mc_menu_portals" ||
       interaction.customId === "mc_menu_biome" ||
@@ -8259,6 +8260,7 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_menu_build" ||
       interaction.customId === "mc_menu_mob") {
     const map = {
+      mc_menu_nether: "nether",
       mc_menu_craft: "craft",
       mc_menu_craft_items: "craft_items",
       mc_menu_craft_tools: "craft_tools",
@@ -8266,11 +8268,9 @@ async function handleZodiComponentInteraction(interaction) {
       mc_menu_craft_swords: "craft_swords",
       mc_menu_craft_pickaxes: "craft_pickaxes",
       mc_menu_craft_axes: "craft_axes",
-      mc_menu_craft_shovels: "craft_shovels",
       mc_menu_craft_armors: "craft_armors",
       mc_menu_craft_portals: "craft_portals",
       mc_menu_repair: "repair",
-      mc_menu_repair_shovels: "repair_shovels",
       mc_menu_explore: "explore",
       mc_menu_portals: "biome",
       mc_menu_biome: "biome",
@@ -8314,18 +8314,10 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_craft_axe_iron" ||
       interaction.customId === "mc_craft_axe_diamond" ||
       interaction.customId === "mc_craft_axe_netherite" ||
-      interaction.customId === "mc_craft_shovel_wood" ||
-      interaction.customId === "mc_craft_shovel_stone" ||
-      interaction.customId === "mc_craft_shovel_copper" ||
-      interaction.customId === "mc_craft_shovel_iron" ||
-      interaction.customId === "mc_craft_shovel_gold" ||
-      interaction.customId === "mc_craft_shovel_diamond" ||
-      interaction.customId === "mc_craft_shovel_netherite" ||
       interaction.customId === "mc_mine_stone" ||
       interaction.customId === "mc_craft_furnace" ||
       interaction.customId === "mc_smelt_iron" ||
       interaction.customId === "mc_smelt_gold" ||
-      interaction.customId === "mc_smelt_copper" ||
       interaction.customId === "mc_smelt_netherite" ||
       interaction.customId === "mc_smelt_beef" ||
       interaction.customId === "mc_smelt_mutton" ||
@@ -8337,6 +8329,11 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_world_overworld" ||
       interaction.customId === "mc_world_nether" ||
       interaction.customId === "mc_world_end" ||
+      interaction.customId === "mc_nether_barter" ||
+      interaction.customId === "mc_nether_biome" ||
+      interaction.customId === "mc_nether_craft_ingot" ||
+      interaction.customId === "mc_nether_summon_wither" ||
+      interaction.customId === "mc_nether_drink_fire_resistance" ||
       interaction.customId === "mc_build_nether_portal" ||
       interaction.customId === "mc_light_nether_portal" ||
       interaction.customId === "mc_enter_nether" ||
@@ -8364,7 +8361,6 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId === "mc_repair_tool_iron" ||
       interaction.customId === "mc_repair_tool_diamond" ||
       interaction.customId === "mc_repair_tool_netherite" ||
-      interaction.customId.startsWith("mc_repair_shovel_") ||
       interaction.customId === "mc_repair_axe_wood" ||
       interaction.customId === "mc_repair_axe_stone" ||
       interaction.customId === "mc_repair_axe_iron" ||
@@ -8474,6 +8470,7 @@ async function handleZodiComponentInteraction(interaction) {
         interaction.customId !== "mc_world_end" &&
         interaction.customId !== "mc_build_nether_portal" &&
         interaction.customId !== "mc_light_nether_portal" &&
+        interaction.customId !== "mc_nether_biome" &&
         interaction.customId !== "mc_convert_emerald" &&
         interaction.customId !== "mc_mob_attack" &&
         interaction.customId !== "mc_mob_flee" &&
@@ -8596,26 +8593,16 @@ async function handleZodiComponentInteraction(interaction) {
       }
     } else if (interaction.customId === "mc_cave_mine") {
       if (!mc.inCave || !mc.caveVein || (mc.caveMineRemaining || 0) <= 0) return interaction.reply({ content: "❌ Aucune veine à miner. Continue l'exploration.", ephemeral: true });
-      const isGravel = mc.caveVein.id === "gravel";
-      const pick = isGravel ? null : getSelectedPickaxeDef(mc);
-      if (!isGravel && !pick) return interaction.reply({ content: "❌ Tu dois d'abord craft une pioche.", ephemeral: true });
-      const tier = pick ? (pick.tier || 0) : 0;
-      if (!isGravel && tier < (mc.caveVein.required || 1)) return interaction.reply({ content: "❌ Outil insuffisant pour ce minerai.", ephemeral: true });
+      const pick = getSelectedPickaxeDef(mc);
+      if (!pick) return interaction.reply({ content: "❌ Tu dois d'abord craft une pioche.", ephemeral: true });
+      const tier = pick.tier || 0;
+      if (tier < (mc.caveVein.required || 1)) return interaction.reply({ content: "❌ Outil insuffisant pour ce minerai.", ephemeral: true });
       const mineCooldown = MC_CAVE_MINE_COOLDOWN_MIN_MS + Math.floor(Math.random() * (MC_CAVE_MINE_COOLDOWN_MAX_MS - MC_CAVE_MINE_COOLDOWN_MIN_MS + 1));
-      const foundNothing = isGravel ? false : Math.random() < 0.2;
+      const foundNothing = Math.random() < 0.2;
       mc.caveMineRemaining -= 1;
-      const breakNote = isGravel ? "" : applyPickaxeDamage(mc, 6, pick);
+      const breakNote = applyPickaxeDamage(mc, 6, pick);
       mc.caveMineCooldownUntil = now + mineCooldown;
-      if (isGravel) {
-        mc.gravel = (mc.gravel || 0) + 1;
-        const shovel = getBestMinecraftShovel(mc);
-        const shovelNote = shovel ? applyMinecraftShovelDamage(mc, 1, shovel) : "";
-        const foundFlint = Math.random() < MC_FLINT_FIND_CHANCE;
-        if (foundFlint) mc.flint = (mc.flint || 0) + 1;
-        mc.xp += 2;
-        notice = "🪨 Gravier cassé à " + (shovel ? "la pelle en " + shovel.label : "la main") + " : +1 gravier" + (foundFlint ? " et +1 silex" : "") + ".";
-        if (shovelNote) notice += " " + shovelNote;
-      } else if (foundNothing) {
+      if (foundNothing) {
         mc.xp += 2;
         notice = "⛏️ Minage: rien trouvé cette fois.";
       } else {
@@ -8623,10 +8610,13 @@ async function handleZodiComponentInteraction(interaction) {
         if (mc.caveVein.id === "stone") mc.stone += amount;
         else if (mc.caveVein.id === "coal") mc.coal += amount;
         else if (mc.caveVein.id === "ironOre") mc.ironOre += amount;
-        else if (mc.caveVein.id === "copperOre") mc.copperOre += amount;
         else if (mc.caveVein.id === "goldOre") mc.goldOre = (mc.goldOre || 0) + amount;
         else if (mc.caveVein.id === "diamonds") mc.diamonds += amount;
         else if (mc.caveVein.id === "ancientDebris") mc.ancientDebris += amount;
+        else if (mc.caveVein.id === "netherQuartz") mc.netherQuartz += amount;
+        else if (mc.caveVein.id === "netherGoldOre") mc.netherGoldOre += amount;
+        else if (mc.caveVein.id === "blackstone") mc.blackstone += amount;
+        else if (mc.caveVein.id === "soulSand") mc.soulSand += amount;
         else if (mc.caveVein.id === "enderPearls") mc.enderPearls += amount;
         else if (mc.caveVein.id === "obsidian") mc.obsidian += amount;
         mc.xp += 6 + amount;
@@ -8736,36 +8726,12 @@ async function handleZodiComponentInteraction(interaction) {
       mc.xp += 30;
       notice = "🪓 Hache en diamant craftée.";
     } else if (interaction.customId === "mc_craft_axe_netherite") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.sticks < 2 || mc.hasNetheriteAxe) {
-        return interaction.reply({ content: "❌ Il faut 2 fragments de netherite + 2 bâtons + table de craft.", ephemeral: true });
-      }
-      mc.netheriteScrap -= 2;
-      mc.sticks -= 2;
+      if (!mc.hasCraftingTable || !mc.hasDiamondAxe || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.hasNetheriteAxe) return interaction.reply({ content: "❌ Il faut une hache diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.hasDiamondAxe = false; mc.diamondAxeDurability = 0; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.hasNetheriteAxe = true;
       mc.netheriteAxeDurability = 300;
       mc.xp += 40;
       notice = "🪓 Hache en netherite craftée.";
-    } else if (interaction.customId.startsWith("mc_craft_shovel_")) {
-      const tier = interaction.customId.replace("mc_craft_shovel_", "");
-      const recipes = {
-        wood: { material: "planks", amount: 1, flag: "hasWoodShovel", durability: "woodShovelDurability", max: 80, label: "bois" },
-        stone: { material: "stone", amount: 1, flag: "hasStoneShovel", durability: "stoneShovelDurability", max: 120, label: "pierre" },
-        copper: { material: "copperIngot", amount: 1, flag: "hasCopperShovel", durability: "copperShovelDurability", max: 160, label: "cuivre" },
-        iron: { material: "ironIngot", amount: 1, flag: "hasIronShovel", durability: "ironShovelDurability", max: 180, label: "fer" },
-        gold: { material: "goldIngot", amount: 1, flag: "hasGoldShovel", durability: "goldShovelDurability", max: 60, label: "or" },
-        diamond: { material: "diamonds", amount: 1, flag: "hasDiamondShovel", durability: "diamondShovelDurability", max: 240, label: "diamant" },
-        netherite: { material: "netheriteScrap", amount: 2, flag: "hasNetheriteShovel", durability: "netheriteShovelDurability", max: 300, label: "netherite" }
-      };
-      const recipe = recipes[tier];
-      if (!recipe || !mc.hasCraftingTable || mc[recipe.material] < recipe.amount || mc.sticks < 2 || mc[recipe.flag]) {
-        return interaction.reply({ content: "❌ Il faut une table de craft, le matériau requis et 2 bâtons.", ephemeral: true });
-      }
-      mc[recipe.material] -= recipe.amount;
-      mc.sticks -= 2;
-      mc[recipe.flag] = true;
-      mc[recipe.durability] = recipe.max;
-      mc.xp += 10;
-      notice = "🪏 Pelle en " + recipe.label + " fabriquée.";
     } else if (interaction.customId === "mc_craft_sword_wood") {
       if (!mc.hasCraftingTable || mc.planks < 2 || mc.sticks < 1 || mc.woodSword) return interaction.reply({ content: "❌ Il faut 2 planches + 1 bâton + table de craft.", ephemeral: true });
       mc.planks -= 2;
@@ -8799,9 +8765,8 @@ async function handleZodiComponentInteraction(interaction) {
       mc.xp += 26;
       notice = "🗡️ Épée en diamant craftée.";
     } else if (interaction.customId === "mc_craft_sword_netherite") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.sticks < 1 || mc.netheriteSword) return interaction.reply({ content: "❌ Il faut 2 fragments de netherite + 1 bâton + table de craft.", ephemeral: true });
-      mc.netheriteScrap -= 2;
-      mc.sticks -= 1;
+      if (!mc.hasCraftingTable || !mc.diamondSword || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.netheriteSword) return interaction.reply({ content: "❌ Il faut une épée diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.diamondSword = false; mc.diamondSwordDurability = 0; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.netheriteSword = true;
       mc.netheriteSwordDurability = 260;
       mc.xp += 40;
@@ -8863,29 +8828,29 @@ async function handleZodiComponentInteraction(interaction) {
       mc.xp += 30;
       notice = "🥾 Bottes en diamant craftées.";
     } else if (interaction.customId === "mc_craft_armor_netherite_helmet") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.netheriteHelmet) return interaction.reply({ content: "❌ Il faut 2 fragments netherite + table de craft.", ephemeral: true });
-      mc.netheriteScrap -= 2;
+      if (!mc.hasCraftingTable || !mc.diamondHelmet || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.netheriteHelmet) return interaction.reply({ content: "❌ Il faut un casque diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.diamondHelmet = false; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.netheriteHelmet = true;
       mc.netheriteHelmetDurability = 300;
       mc.xp += 52;
       notice = "🥽 Casque en netherite crafté.";
     } else if (interaction.customId === "mc_craft_armor_netherite_chest") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.netheriteChestplate) return interaction.reply({ content: "❌ Il faut 2 fragments netherite + table de craft.", ephemeral: true });
-      mc.netheriteScrap -= 2;
+      if (!mc.hasCraftingTable || !mc.diamondChestplate || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.netheriteChestplate) return interaction.reply({ content: "❌ Il faut un plastron diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.diamondChestplate = false; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.netheriteChestplate = true;
       mc.netheriteChestplateDurability = 320;
       mc.xp += 60;
       notice = "🛡️ Plastron en netherite crafté.";
     } else if (interaction.customId === "mc_craft_armor_netherite_legs") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.netheriteLeggings) return interaction.reply({ content: "❌ Il faut 2 fragments netherite + table de craft.", ephemeral: true });
-      mc.netheriteScrap -= 2;
+      if (!mc.hasCraftingTable || !mc.diamondLeggings || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.netheriteLeggings) return interaction.reply({ content: "❌ Il faut des jambières diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.diamondLeggings = false; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.netheriteLeggings = true;
       mc.netheriteLeggingsDurability = 310;
       mc.xp += 56;
       notice = "👖 Jambières en netherite craftées.";
     } else if (interaction.customId === "mc_craft_armor_netherite_boots") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.netheriteBoots) return interaction.reply({ content: "❌ Il faut 2 fragments netherite + table de craft.", ephemeral: true });
-      mc.netheriteScrap -= 2;
+      if (!mc.hasCraftingTable || !mc.diamondBoots || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.netheriteBoots) return interaction.reply({ content: "❌ Il faut des bottes diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.diamondBoots = false; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.netheriteBoots = true;
       mc.netheriteBootsDurability = 290;
       mc.xp += 46;
@@ -9004,14 +8969,6 @@ async function handleZodiComponentInteraction(interaction) {
       mc.goldIngot += 1;
       mc.xp += 10;
       notice = "🪙 Tu as fondu 1 lingot d'or.";
-    } else if (interaction.customId === "mc_smelt_copper") {
-      if (!mc.hasFurnace) return interaction.reply({ content: "❌ Il faut un four.", ephemeral: true });
-      if (mc.copperOre < 1 || mc.coal < 1) return interaction.reply({ content: "❌ Il faut 1 minerai de cuivre + 1 charbon + un four.", ephemeral: true });
-      mc.copperOre -= 1;
-      mc.coal -= 1;
-      mc.copperIngot += 1;
-      mc.xp += 8;
-      notice = "🟠 Tu as fondu 1 lingot de cuivre.";
     } else if (interaction.customId === "mc_smelt_netherite") {
       if (!mc.hasFurnace) return interaction.reply({ content: "❌ Il faut un four.", ephemeral: true });
       if (mc.world !== "nether") return interaction.reply({ content: "❌ La netherite se fond uniquement dans le Nether.", ephemeral: true });
@@ -9021,6 +8978,44 @@ async function handleZodiComponentInteraction(interaction) {
       mc.netheriteScrap += 1;
       mc.xp += 20;
       notice = "🔥 Fusion Nether: 1 débris ancien → 1 fragment de netherite (coût: 2 charbon).";
+    } else if (interaction.customId === "mc_nether_craft_ingot") {
+      if (mc.world !== "nether") return interaction.reply({ content: "❌ Cette forge est réservée au Nether.", ephemeral: true });
+      if ((mc.netheriteScrap || 0) < 4 || (mc.goldIngot || 0) < 4) return interaction.reply({ content: "❌ Il faut 4 fragments de netherite et 4 lingots d'or.", ephemeral: true });
+      mc.netheriteScrap -= 4; mc.goldIngot -= 4; mc.netheriteIngot = (mc.netheriteIngot || 0) + 1; mc.xp += 35;
+      notice = "💎 Lingot de netherite forgé : 4 fragments + 4 lingots d'or → 1 lingot.";
+    } else if (interaction.customId === "mc_nether_barter") {
+      if (mc.world !== "nether") return interaction.reply({ content: "❌ Les piglins se trouvent dans le Nether.", ephemeral: true });
+      if ((mc.goldIngot || 0) < 1) return interaction.reply({ content: "❌ Il faut 1 lingot d'or pour le troc.", ephemeral: true });
+      mc.goldIngot -= 1; mc.piglinBarters = (mc.piglinBarters || 0) + 1;
+      const loot = [
+        {w:12,apply:()=>{const n=2+Math.floor(Math.random()*3);mc.netherQuartz+=n;return n+" quartz";}},
+        {w:10,apply:()=>{const n=2+Math.floor(Math.random()*3);mc.blackstone+=n;return n+" pierres noires";}},
+        {w:9,apply:()=>{const n=1+Math.floor(Math.random()*3);mc.cryingObsidian+=n;return n+" obsidienne(s) pleureuse(s)";}},
+        {w:9,apply:()=>{mc.fireResistancePotions++;return "1 potion de résistance au feu";}},
+        {w:8,apply:()=>{const n=1+Math.floor(Math.random()*3);mc.enderPearls+=n;return n+" perle(s) de l'End";}},
+        {w:8,apply:()=>{const n=2+Math.floor(Math.random()*3);mc.soulSand+=n;return n+" sable(s) des âmes";}},
+        {w:8,apply:()=>{const n=1+Math.floor(Math.random()*3);mc.glowstoneDust+=n;return n+" poudre(s) de glowstone";}},
+        {w:7,apply:()=>{const n=1+Math.floor(Math.random()*2);mc.magmaCream+=n;return n+" crème(s) de magma";}},
+        {w:7,apply:()=>{const n=1+Math.floor(Math.random()*3);mc.netherBricks+=n;return n+" brique(s) du Nether";}},
+        {w:6,apply:()=>{const n=1+Math.floor(Math.random()*2);mc.ghastTears+=n;return n+" larme(s) de Ghast";}}
+      ];
+      const total=loot.reduce((sum,item)=>sum+item.w,0);let roll=Math.random()*total;let reward=loot[0];for(const item of loot){roll-=item.w;if(roll<=0){reward=item;break;}}
+      const gained=reward.apply();mc.xp+=8;notice=`🐷 Le piglin examine ton lingot puis te lance **${gained}** ! Troc n°${mc.piglinBarters}.`;
+    } else if (interaction.customId === "mc_nether_drink_fire_resistance") {
+      if (mc.world !== "nether") return interaction.reply({ content: "❌ Cette potion est prévue pour l’exploration du Nether.", ephemeral: true });
+      if ((mc.fireResistancePotions || 0)<1) return interaction.reply({ content: "❌ Tu n’as aucune potion de résistance au feu.", ephemeral: true });
+      mc.fireResistancePotions--; mc.fireResistUntil=now+3*60*1000; notice="🧪 Résistance au feu activée pendant 3 minutes. Les dangers de lave et de chaleur sont neutralisés pendant la durée de l’effet.";
+    } else if (interaction.customId === "mc_nether_summon_wither") {
+      if (mc.world !== "nether") return interaction.reply({ content: "❌ Le Wither doit être invoqué dans le Nether.", ephemeral: true });
+      if ((mc.witherSkeletonSkulls || 0)<3 || (mc.soulSand || 0)<4) return interaction.reply({ content: "❌ Il faut 3 crânes de Wither squelette et 4 sable des âmes.", ephemeral: true });
+      if (mc.encounter) return interaction.reply({ content: "❌ Termine d’abord le combat en cours.", ephemeral: true });
+      mc.witherSkeletonSkulls-=3; mc.soulSand-=4; mc.encounter={type:"monster",name:"Wither",hp:300,maxHp:300,atkMin:18,atkMax:28,drops:{netherStars:1},boss:true}; mc.xp+=40;
+      notice="☠️ Le Wither est invoqué ! Prépare-toi à un combat de boss (300 PV).";
+    } else if (interaction.customId === "mc_nether_biome") {
+      if (mc.world !== "nether") return interaction.reply({ content: "❌ Tu dois être dans le Nether.", ephemeral: true });
+      if ((mc.energy || 0) < 12) return interaction.reply({ content: "❌ Il faut 12 énergie pour voyager.", ephemeral: true });
+      const previous=mc.netherBiome || MC_NETHER_BIOMES[0];mc.netherBiome=pickRandom(MC_NETHER_BIOMES.filter(name=>name!==previous));mc.energy-=12;mc.biomeCooldownUntil=now+getRandomCooldownMs(MC_BIOME_COOLDOWN_MS);mc.xp+=5;
+      notice=`🗺️ Tu traverses le Nether : **${previous}** → **${mc.netherBiome}**.`;
     } else if (interaction.customId === "mc_smelt_beef") {
       if (!mc.hasFurnace) return interaction.reply({ content: "❌ Il faut un four.", ephemeral: true });
       if ((mc.rawBeef || 0) < 1 || (mc.coal || 0) < 1) return interaction.reply({ content: "❌ Il faut 1 bœuf cru + 1 charbon + un four.", ephemeral: true });
@@ -9086,11 +9081,8 @@ async function handleZodiComponentInteraction(interaction) {
       mc.xp += 60;
       notice = "⛏️ Pioche en diamant craftée.";
     } else if (interaction.customId === "mc_craft_netherite_pickaxe") {
-      if (!mc.hasCraftingTable || mc.netheriteScrap < 2 || mc.sticks < 2 || mc.hasNetheritePickaxe) {
-        return interaction.reply({ content: "❌ Il faut 2 fragments de netherite + 2 bâtons + table de craft.", ephemeral: true });
-      }
-      mc.netheriteScrap -= 2;
-      mc.sticks -= 2;
+      if (!mc.hasCraftingTable || !mc.hasDiamondPickaxe || mc.netheriteIngot < 1 || mc.netheriteUpgradeTemplates < 1 || mc.hasNetheritePickaxe) return interaction.reply({ content: "❌ Il faut une pioche diamant, 1 lingot et 1 modèle d’amélioration Netherite.", ephemeral: true });
+      mc.hasDiamondPickaxe = false; mc.diamondPickaxeDurability = 0; mc.netheriteIngot--; mc.netheriteUpgradeTemplates--;
       mc.hasNetheritePickaxe = true;
       mc.netheritePickaxeDurability = Math.max(mc.netheritePickaxeDurability || 0, 360);
       mc.xp += 75;
@@ -9149,24 +9141,6 @@ async function handleZodiComponentInteraction(interaction) {
       mc.netheriteScrap -= 1;
       mc.netheritePickaxeDurability = 360;
       notice = "🛠️ Pioche en netherite réparée.";
-    } else if (interaction.customId.startsWith("mc_repair_shovel_")) {
-      if (!mc.hasCraftingTable) return interaction.reply({ content: "❌ Il faut une table de craft pour réparer.", ephemeral: true });
-      const tier = interaction.customId.replace("mc_repair_shovel_", "");
-      const recipes = {
-        wood: { material: "wood", cost: 2, key: "hasWoodShovel", durability: "woodShovelDurability", max: 80, label: "bois" },
-        stone: { material: "stone", cost: 2, key: "hasStoneShovel", durability: "stoneShovelDurability", max: 120, label: "pierre" },
-        copper: { material: "copperIngot", cost: 2, key: "hasCopperShovel", durability: "copperShovelDurability", max: 160, label: "cuivre" },
-        iron: { material: "ironIngot", cost: 2, key: "hasIronShovel", durability: "ironShovelDurability", max: 180, label: "fer" },
-        gold: { material: "goldIngot", cost: 2, key: "hasGoldShovel", durability: "goldShovelDurability", max: 60, label: "or" },
-        diamond: { material: "diamonds", cost: 2, key: "hasDiamondShovel", durability: "diamondShovelDurability", max: 240, label: "diamant" },
-        netherite: { material: "netheriteScrap", cost: 1, key: "hasNetheriteShovel", durability: "netheriteShovelDurability", max: 300, label: "netherite" }
-      };
-      const recipe = recipes[tier];
-      if (!recipe || !mc[recipe.key]) return interaction.reply({ content: "❌ Tu ne possèdes pas cette pelle.", ephemeral: true });
-      if ((mc[recipe.material] || 0) < recipe.cost) return interaction.reply({ content: "❌ Matériaux insuffisants pour réparer cette pelle.", ephemeral: true });
-      mc[recipe.material] -= recipe.cost;
-      mc[recipe.durability] = recipe.max;
-      notice = "🛠️ Pelle en " + recipe.label + " réparée.";
     } else if (interaction.customId === "mc_repair_axe_wood") {
       if (!mc.hasCraftingTable) return interaction.reply({ content: "❌ Il faut une table de craft pour réparer.", ephemeral: true });
       if (!mc.hasWoodAxe) return interaction.reply({ content: "❌ Tu n'as pas de hache en bois.", ephemeral: true });
@@ -9499,8 +9473,10 @@ async function handleZodiComponentInteraction(interaction) {
         } else {
           const reward = 1 + Math.floor(Math.random() * 3);
           mc.emeralds += reward;
+          const dropParts=[];
+          for (const [key,qty] of Object.entries(mob.drops || {})) { mc[key]=(mc[key]||0)+qty; dropParts.push("+"+qty+" "+key); }
           mc.xp += 12;
-          notice = `✅ ${mob.name} vaincu. +${reward} émeraude(s).${breakNote}`;
+          notice = "✅ " + mob.name + " vaincu. +" + reward + " émeraude(s)" + (dropParts.length ? " | Butin: " + dropParts.join(", ") : "") + "." + breakNote;
         }
         mc.encounter = null;
       } else if (mob.type === "monster") {
@@ -9698,12 +9674,19 @@ async function handleZodiComponentInteraction(interaction) {
         notice = pickRandom(events)();
       } else if (biome === "nether") {
         const events = [
-          () => { const b = 1 + Math.floor(Math.random() * 2); mc.blazeRods += b; mc.xp += 14; return `🔥 Nether: +${b} bâton(s) de blaze.`; },
-          () => { const o = 1; mc.obsidian += o; mc.xp += 10; return "🟪 Nether: +1 obsidienne."; },
-          () => { const e = 6 + Math.floor(Math.random() * 7); mc.emeralds += e; mc.xp += 12; return `💰 Nether: coffre maudit, +${e} émeraude(s).`; },
-          () => { const d = Math.random() < 0.25 ? 1 : 0; mc.ancientDebris += d; mc.xp += 16; return d ? "⛏️ Nether: +1 débris ancien." : "🌋 Nether: lave instable, aucun débris."; }
+          () => { const q=2+Math.floor(Math.random()*4); mc.netherQuartz+=q; mc.xp+=10; return "💠 Nether: +" + q + " quartz."; },
+          () => { const g=1+Math.floor(Math.random()*3); mc.netherGoldOre+=g; mc.xp+=9; return "🪙 Nether: +" + g + " minerai(s) d’or."; },
+          () => { const b=2+Math.floor(Math.random()*4); mc.blackstone+=b; mc.xp+=7; return "🪨 Nether: +" + b + " pierres noires."; },
+          () => { const d=Math.random()<0.18?1:0; mc.ancientDebris+=d; mc.xp+=18; return d ? "⛏️ Tu découvres 1 débris antique !" : "🌋 Tu explores une coulée de lave sans débris."; },
+          () => { const s=1+Math.floor(Math.random()*3); mc.soulSand+=s; mc.xp+=6; return "💀 Sable des âmes: +" + s + "."; },
+          () => { const w=Math.random()<0.55?1:0; mc.netherWart+=w; mc.xp+=8; return w ? "🌱 +1 verrue du Nether." : "🌱 Aucune verrue mûre."; },
+          () => { const z=Math.random()<0.35?1:0; mc.glowstoneDust+=z; mc.xp+=7; return z ? "✨ +1 poudre de glowstone." : "✨ Les cristaux sont hors d’atteinte."; }
         ];
-        notice = pickRandom(events)();
+        const structureRoll=Math.random();
+        if(structureRoll<0.08){mc.fortressesFound=(mc.fortressesFound||0)+1;mc.structuresFound=(mc.structuresFound||0)+1;mc.lastStructure="Forteresse du Nether";mc.blazeRods+=1;mc.netherWart+=1;mc.xp+=25;notice="🏰 Forteresse du Nether découverte ! +1 bâton de blaze et +1 verrue du Nether.";}
+        else if(structureRoll<0.14){mc.bastionsFound=(mc.bastionsFound||0)+1;mc.structuresFound=(mc.structuresFound||0)+1;mc.lastStructure="Vestige de bastion";mc.goldIngot+=2;const template=Math.random()<0.35?1:0;mc.netheriteUpgradeTemplates=(mc.netheriteUpgradeTemplates||0)+template;mc.xp+=25;notice="🏯 Vestige de bastion découvert ! +2 lingots d’or" + (template ? " et +1 modèle d’amélioration Netherite." : ".");}
+        else if(structureRoll<0.18){mc.structuresFound=(mc.structuresFound||0)+1;mc.lastStructure="Portail en ruine";mc.cryingObsidian+=1;mc.goldIngot+=1;mc.xp+=15;notice="🌀 Portail en ruine découvert: +1 obsidienne pleureuse et +1 lingot d’or.";}
+        else notice = pickRandom(events)();
       } else if (biome === "end") {
         const events = [
           () => { const d = 1 + Math.floor(Math.random() * 2); mc.diamonds += d; mc.xp += 20; return `✨ End: +${d} diamant(s).`; },
@@ -9731,7 +9714,7 @@ async function handleZodiComponentInteraction(interaction) {
         notice = notice ? `${notice} 🪨 Tu trouves 1 silex.` : "🪨 Tu trouves 1 silex.";
       }
 
-      if (["désert", "montagne", "nether", "end"].includes(biome) && Math.random() < 0.18) {
+      if (["désert", "montagne", "nether", "end"].includes(biome) && !(mc.world === "nether" && (mc.fireResistUntil || 0)>Date.now()) && Math.random() < 0.18) {
         const extraLoss = 8 + Math.floor(Math.random() * 10);
         if ((mc.totems || 0) > 0) {
           mc.totems -= 1;
@@ -11920,10 +11903,9 @@ async function handleZodiComponentInteraction(interaction) {
 
     const embed = new EmbedBuilder()
       .setTitle("\u{1F916} Zodi - Menu Principal")
-      .setDescription("\u{1F4AC} Discuter avec Zodi\n\u{1F3AE} Jeux");
+      .setDescription("\u{1F3AE} Jeux");
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_zodi_chat").setLabel("\u{1F4AC} Discuter avec Zodi").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F3AE} Jeux").setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId("admin_entry").setLabel("\u{1F512} Admin").setStyle(ButtonStyle.Danger)
     );
@@ -13948,45 +13930,50 @@ function getZodiOllamaModel() {
   return model || "llama3.2:3b";
 }
 
-function getZodiOpenRouterApiKey() {
-  const candidates = [
-    process.env.OPENROUTER_API_KEY,
-    process.env.OPENROUTER_KEY,
-    process.env.OPENAI_API_KEY,
-    process.env.OPENAI_KEY
-  ];
-  return candidates
-    .map(value => String(value || "").trim())
-    .find(value => /^sk-or-/i.test(value)) || "";
-}
-
-function getZodiOpenRouterModel() {
-  const configured = String(process.env.OPENROUTER_MODEL || "").trim();
-  return configured || "openrouter/auto";
+function getZodiOpenAIModel() {
+  const configured = String(process.env.OPENAI_MODEL || "").trim();
+  if (configured) return configured;
+  if (isZodiOpenRouterConfig()) return "openai/gpt-5";
+  return "gpt-5.5";
 }
 
 function isZodiOpenRouterConfig() {
-  return Boolean(getZodiOpenRouterApiKey());
+  const key = String(process.env.OPENAI_API_KEY || "").trim();
+  const base = String(process.env.OPENAI_BASE_URL || process.env.OPENAI_API_BASE_URL || "").trim();
+  return /^sk-or-/i.test(key) || /openrouter\.ai/i.test(base);
 }
 
-function getZodiOpenRouterBaseUrl() {
-  return "https://openrouter.ai/api/v1";
+function getZodiOpenAIBaseUrl() {
+  let base = String(process.env.OPENAI_BASE_URL || process.env.OPENAI_API_BASE_URL || "").trim();
+  if (!base && isZodiOpenRouterConfig()) base = "https://openrouter.ai/api/v1";
+  if (!base) base = "https://api.openai.com/v1";
+  if (!base) base = "https://api.openai.com/v1";
+  if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
+  return base.replace(/\/+$/, "");
 }
 
-function isZodiOpenRouterBaseUrl(base = getZodiOpenRouterBaseUrl()) {
+function isZodiOpenRouterBaseUrl(base = getZodiOpenAIBaseUrl()) {
   return /openrouter\.ai/i.test(String(base || ""));
 }
 
-function getZodiOpenRouterCandidateModels() {
-  return [...new Set([getZodiOpenRouterModel(), "openrouter/free"])];
+function getZodiOpenAICandidateModels() {
+  const primary = getZodiOpenAIModel();
+  const models = [primary];
+  if (isZodiOpenRouterBaseUrl()) {
+    models.push("openrouter/free");
+  }
+  return [...new Set(models.filter(Boolean))];
 }
 
 function getZodiAiProvider() {
-  return getZodiOpenRouterApiKey() ? "openrouter" : "none";
+  const raw = String(process.env.ZODI_AI_PROVIDER || "").trim().toLowerCase();
+  if (raw) return raw;
+  return process.env.OPENAI_API_KEY ? "openai" : "ollama";
 }
 
-function shouldUseZodiOpenRouter() {
-  return Boolean(getZodiOpenRouterApiKey());
+function shouldUseZodiOpenAI() {
+  const provider = getZodiAiProvider();
+  return Boolean(process.env.OPENAI_API_KEY) && !["ollama", "local", "offline", "none"].includes(provider);
 }
 
 function getZodiTimeZone() {
@@ -14227,18 +14214,17 @@ function postZodiOllamaJson(route, payload) {
   });
 }
 
-function postZodiOpenRouterJson(route, payload) {
+function postZodiOpenAIJson(route, payload) {
   return new Promise((resolve, reject) => {
-    const apiKey = getZodiOpenRouterApiKey();
-    if (!apiKey) {
-      reject(new Error("Clé OpenRouter introuvable. Ajoute OPENROUTER_API_KEY (ou renomme ton secret existant OPENAI_API_KEY en OPENROUTER_API_KEY). La valeur doit être une clé OpenRouter commençant par sk-or-."));
+    if (!process.env.OPENAI_API_KEY) {
+      reject(new Error("OPENAI_API_KEY manquant."));
       return;
     }
 
     let targetUrl;
     try {
       const cleanRoute = String(route || "").replace(/^\/+/, "");
-      targetUrl = new URL(cleanRoute, `${getZodiOpenRouterBaseUrl()}/`);
+      targetUrl = new URL(cleanRoute, `${getZodiOpenAIBaseUrl()}/`);
     } catch (e) {
       reject(e);
       return;
@@ -14248,8 +14234,10 @@ function postZodiOpenRouterJson(route, payload) {
     const headers = {
       "Content-Type": "application/json",
       "Content-Length": Buffer.byteLength(body),
-      "Authorization": `Bearer ${apiKey}`
+      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
     };
+    if (process.env.OPENAI_ORG_ID) headers["OpenAI-Organization"] = process.env.OPENAI_ORG_ID;
+    if (process.env.OPENAI_PROJECT_ID) headers["OpenAI-Project"] = process.env.OPENAI_PROJECT_ID;
     if (isZodiOpenRouterBaseUrl(targetUrl.href)) {
       headers["HTTP-Referer"] = process.env.OPENROUTER_SITE_URL || "http://localhost:3000";
       headers["X-Title"] = process.env.OPENROUTER_APP_NAME || "ZodiBot";
@@ -14282,13 +14270,13 @@ function postZodiOpenRouterJson(route, payload) {
         try {
           resolve(raw ? JSON.parse(raw) : {});
         } catch (e) {
-          reject(new Error(`Reponse OpenRouter invalide: ${e.message || e}`));
+          reject(new Error(`Reponse OpenAI invalide: ${e.message || e}`));
         }
       });
     });
 
-    request.setTimeout(ZODI_OPENROUTER_TIMEOUT_MS, () => {
-      request.destroy(new Error("OpenRouter a mis trop de temps a repondre."));
+    request.setTimeout(ZODI_OPENAI_TIMEOUT_MS, () => {
+      request.destroy(new Error("OpenAI a mis trop de temps a repondre."));
     });
     request.on("error", reject);
     request.write(body);
@@ -14296,7 +14284,7 @@ function postZodiOpenRouterJson(route, payload) {
   });
 }
 
-function extractZodiOpenRouterResponsesText(response) {
+function extractZodiOpenAIResponsesText(response) {
   if (typeof response?.output_text === "string" && response.output_text.trim()) return response.output_text.trim();
   const chunks = [];
   for (const item of (response?.output || [])) {
@@ -14308,7 +14296,7 @@ function extractZodiOpenRouterResponsesText(response) {
   return chunks.join("\n").trim();
 }
 
-function buildZodiOpenRouterInput(memory, signals) {
+function buildZodiOpenAIInput(memory, signals) {
   const lines = [];
   const history = Array.isArray(memory?.history) ? memory.history.slice(-ZODI_OLLAMA_HISTORY_ITEMS) : [];
   for (const entry of history) {
@@ -14320,20 +14308,20 @@ function buildZodiOpenRouterInput(memory, signals) {
   return lines.join("\n\n");
 }
 
-async function buildZodiOpenRouterResponsesReply(memory, signals, model = getZodiOpenRouterModel()) {
+async function buildZodiOpenAIResponsesReply(memory, signals, model = getZodiOpenAIModel()) {
   const payload = {
     model,
     instructions: buildZodiOllamaSystemPrompt(signals),
-    input: buildZodiOpenRouterInput(memory, signals),
+    input: buildZodiOpenAIInput(memory, signals),
     max_output_tokens: 260
   };
-  const response = await postZodiOpenRouterJson("responses", payload);
-  const text = sanitizeZodiAssistantReply(extractZodiOpenRouterResponsesText(response));
-  if (!text) throw new Error("OpenRouter a renvoye une reponse vide.");
+  const response = await postZodiOpenAIJson("responses", payload);
+  const text = sanitizeZodiAssistantReply(extractZodiOpenAIResponsesText(response));
+  if (!text) throw new Error("OpenAI a renvoye une reponse vide.");
   return text;
 }
 
-async function buildZodiOpenRouterChatReply(memory, signals, model = getZodiOpenRouterModel()) {
+async function buildZodiOpenAIChatReply(memory, signals, model = getZodiOpenAIModel()) {
   const payload = {
     model,
     messages: buildZodiOllamaMessages(memory, signals),
@@ -14343,37 +14331,37 @@ async function buildZodiOpenRouterChatReply(memory, signals, model = getZodiOpen
     payload.max_tokens = payload.max_completion_tokens;
     delete payload.max_completion_tokens;
   }
-  const response = await postZodiOpenRouterJson("chat/completions", payload);
+  const response = await postZodiOpenAIJson("chat/completions", payload);
   const text = sanitizeZodiAssistantReply(response?.choices?.[0]?.message?.content || "");
-  if (!text) throw new Error("OpenRouter chat a renvoye une reponse vide.");
+  if (!text) throw new Error("OpenAI chat a renvoye une reponse vide.");
   return text;
 }
 
-async function buildZodiOpenRouterReply({ userId, prompt, requestedTopic = "free" }) {
+async function buildZodiOpenAIReply({ userId, prompt, requestedTopic = "free" }) {
   const memory = getZodiChatMemory(userId);
   const signals = buildZodiSignals({ prompt, requestedTopic, memory });
   let replyText = "";
   let lastError = null;
-  for (const model of getZodiOpenRouterCandidateModels()) {
+  for (const model of getZodiOpenAICandidateModels()) {
     try {
       if (!isZodiOpenRouterBaseUrl()) {
         try {
-          replyText = await buildZodiOpenRouterResponsesReply(memory, signals, model);
+          replyText = await buildZodiOpenAIResponsesReply(memory, signals, model);
           break;
         } catch (responsesError) {
           lastError = responsesError;
-          console.error("buildZodiOpenRouterResponsesReply error:", responsesError?.message || responsesError);
+          console.error("buildZodiOpenAIResponsesReply error:", responsesError?.message || responsesError);
         }
       }
-      replyText = await buildZodiOpenRouterChatReply(memory, signals, model);
+      replyText = await buildZodiOpenAIChatReply(memory, signals, model);
       break;
     } catch (chatError) {
       lastError = chatError;
-      console.error(`buildZodiOpenRouterChatReply error (${model}):`, chatError?.message || chatError);
+      console.error(`buildZodiOpenAIChatReply error (${model}):`, chatError?.message || chatError);
     }
   }
   if (!replyText) {
-    throw lastError || new Error("OpenRouter a renvoye une reponse vide.");
+    throw lastError || new Error("OpenAI a renvoye une reponse vide.");
   }
   return saveZodiChatExchange({
     userId,
@@ -14429,7 +14417,19 @@ async function buildZodiChatReply({ userId, prompt, requestedTopic = "free" }) {
       pendingQuestion: null
     });
   }
-  return await buildZodiOpenRouterReply({ userId, prompt, requestedTopic });
+  if (shouldUseZodiOpenAI()) {
+    try {
+      return await buildZodiOpenAIReply({ userId, prompt, requestedTopic });
+    } catch (e) {
+      console.error("buildZodiOpenAIReply error:", e?.message || e);
+    }
+  }
+  try {
+    return await buildZodiOllamaReply({ userId, prompt, requestedTopic });
+  } catch (e) {
+    console.error("buildZodiOllamaReply error:", e);
+    return buildZodiLocalChatReply({ userId, prompt, requestedTopic });
+  }
 }
 
 function buildZodiSignals({ prompt, requestedTopic = "free", memory }) {
