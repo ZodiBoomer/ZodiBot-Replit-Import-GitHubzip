@@ -8288,7 +8288,7 @@ async function handleZodiComponentInteraction(interaction) {
   // --------------------------
   // 🎲 HASARD — DÉS CONFIGURABLES
   // --------------------------
-  if (interaction.customId === "menu_hasard" || interaction.customId === "dice_back_hasard" || interaction.customId === "coin_back_hasard") {
+  if (interaction.customId === "menu_hasard" || interaction.customId === "hasard_back" || interaction.customId === "dice_back_hasard" || interaction.customId === "coin_back_hasard") {
     const embed = new EmbedBuilder()
       .setTitle("🎲 Jeux de hasard")
       .setDescription("Choisis un jeu de hasard.")
@@ -8348,7 +8348,7 @@ async function handleZodiComponentInteraction(interaction) {
     );
     // Navigation toujours regroupée tout en bas de chaque onglet.
     const rowBottom = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("dice_back_hasard").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
       buildRefreshButton()
     );
     return interaction.update({ embeds: [embed], components: [rowFaces1, rowFaces2, rowCount, rowRoll, rowBottom] });
@@ -8391,7 +8391,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("coin_roll").setLabel("🪙 Lancer").setStyle(ButtonStyle.Primary)
     );
     const rowBottom = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("coin_back_hasard").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
       buildRefreshButton()
     );
     return interaction.update({ embeds: [embed], components: [rowCount, rowRoll, rowBottom] });
