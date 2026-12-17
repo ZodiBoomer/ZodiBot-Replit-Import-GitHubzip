@@ -7230,24 +7230,64 @@ async function handleZodiComponentInteraction(interaction) {
   // Modals Minecraft (quantité) désactivées pour éviter les fenêtres supplémentaires.
 
   if (interaction.customId === "refresh_page") {
-    // Déterminer la vue par son titre avant d'interpréter les IDs des boutons.
-    // Les menus peuvent contenir des boutons d'autres pages (ex. Statut).
-    if (/^Menu Admin/i.test(title)) {
+    // Lire le titre avant toute condition : évite une référence à title avant sa déclaration.
+    const title = interaction.message?.embeds?.[0]?.title || "";
+    // Reconstruire la vue active depuis son titre, jamais depuis les IDs des boutons visibles.
+    if (/Menu Admin/i.test(title)) {
       const view = buildAdminMenuView();
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
-    if (/^Menu principal/i.test(title)) {
+    if (/Menu principal/i.test(title)) {
       const view = buildMainMenuView();
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
-    const title = interaction.message?.embeds?.[0]?.title || "";
     const ids = getMessageCustomIds(interaction.message);
-    // Les IDs décrivent les boutons présents, pas la page active : neutraliser les
-    // identifiants des menus qui contiennent des boutons de sous-pages (ex. Statut).
     if (/^Menu Admin/i.test(title) || /^Menu Jeux/i.test(title) || /^Menu principal/i.test(title)) ids.clear();
-    // Dés et pile-ou-face : rester sur l’écran affiché, sans basculer vers un autre onglet.
-    if (title.includes("Jeux de hasard — Dés") || title.includes("Jeux de hasard — Pile ou face")) {
-      return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
+
+    // Rafraîchir les jeux de hasard reconstruit leur affichage avec les réglages actuels.
+    if (title.includes("Jeux de hasard — Dés")) {
+      const saved = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };
+      const settings = saved.dice || { faces: 6, count: 1 };
+      const embed = new EmbedBuilder().setTitle("🎲 Jeux de hasard — Dés").setColor(0x5865f2)
+        .setDescription("Choisis le nombre de faces et le nombre de dés, puis lance !")
+        .addFields(
+          { name: "Faces par dé", value: String(settings.faces), inline: true },
+          { name: "Nombre de dés", value: String(settings.count), inline: true }
+        );
+      const rowFaces = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder().setCustomId("dice_faces_select").setPlaceholder(`Faces du dé (D${settings.faces})`).addOptions(
+          ...[2, 4, 6, 8, 10, 12, 20, 100].map(n => ({ label: `Dé ${n} faces (D${n})`, value: String(n), default: settings.faces === n }))
+        )
+      );
+      const rowCount = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder().setCustomId("dice_count_select").setPlaceholder(`${settings.count} dé${settings.count > 1 ? "s" : ""} sélectionné`).addOptions(
+          ...Array.from({ length: 20 }, (_, i) => i + 1).map(n => ({ label: `${n} dé${n > 1 ? "s" : ""}`, value: String(n), default: settings.count === n }))
+        )
+      );
+      const rowRoll = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("dice_roll").setLabel("🎲 Lancer").setStyle(ButtonStyle.Primary));
+      const rowBottom = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
+        buildRefreshButton()
+      );
+      return interaction.update({ embeds: [embed], components: [rowFaces, rowCount, rowRoll, rowBottom] });
+    }
+    if (title.includes("Jeux de hasard — Pile ou face")) {
+      const saved = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };
+      const settings = saved.coin || { count: 1 };
+      const embed = new EmbedBuilder().setTitle("🪙 Jeux de hasard — Pile ou face").setColor(0x5865f2)
+        .setDescription("Choisis combien de pièces lancer, puis lance !")
+        .addFields({ name: "Nombre de lancers", value: String(settings.count), inline: true });
+      const rowCount = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder().setCustomId("coin_count_select").setPlaceholder(`${settings.count} pièce${settings.count > 1 ? "s" : ""} sélectionnée${settings.count > 1 ? "s" : ""}`).addOptions(
+          ...Array.from({ length: 20 }, (_, i) => i + 1).map(n => ({ label: `${n} pièce${n > 1 ? "s" : ""}`, value: String(n), default: settings.count === n }))
+        )
+      );
+      const rowRoll = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("coin_roll").setLabel("🪙 Lancer").setStyle(ButtonStyle.Primary));
+      const rowBottom = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
+        buildRefreshButton()
+      );
+      return interaction.update({ embeds: [embed], components: [rowCount, rowRoll, rowBottom] });
     }
     const isGameScreen =
       ids.has("roulette_spin") ||
