@@ -12201,19 +12201,29 @@ async function handleZodiComponentInteraction(interaction) {
       try { return interaction.reply({ content: '❌ Accès réservé (admin unique).', ephemeral: true }); } catch (e) { return; }
     }
 
-    const embed = new EmbedBuilder()
-      .setTitle("\u{1F916} Zodi - Menu Principal")
-      .setDescription("\u{1F3AE} Jeux");
-
-    const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F3AE} Jeux").setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId("admin_entry").setLabel("\u{1F512} Admin").setStyle(ButtonStyle.Danger)
-    );
-    const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("delete_embed").setLabel("\u{1F5D1}\u{FE0F} Supprimer").setStyle(ButtonStyle.Danger),
-      buildRefreshButton()
-    );
-    return interaction.update({ embeds: [embed], components: [row, row2] });
+    // Toujours restaurer le menu principal via le constructeur commun.
+    // Le bouton Retour du menu Jeux ne dépend d'aucun historique de navigation.
+    const mainMenu = buildMainMenuView();
+    try {
+      return await interaction.update({ embeds: [mainMenu.embed], components: mainMenu.components });
+    } catch (updateError) {
+      // Secours si Discord refuse l'update de l'interaction : éditer le message existant.
+      try {
+        if (interaction.message) {
+          await interaction.message.edit({ embeds: [mainMenu.embed], components: mainMenu.components });
+          if (!interaction.replied && !interaction.deferred) {
+            await interaction.reply({ content: "✅ Retour au menu principal.", ephemeral: true }).catch(() => {});
+          }
+          return;
+        }
+      } catch (editError) {}
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          return await interaction.reply({ content: "❌ Impossible de restaurer le menu principal. Réessaie.", ephemeral: true });
+        }
+      } catch (replyError) {}
+      return;
+    }
   }
 
   // --------------------------
