@@ -7197,11 +7197,6 @@ async function handleZodiComponentInteraction(interaction) {
     const ownerId = messageId ? zodiOwnerMap.get(messageId) : null;
     if (ownerId && ownerId !== userId) {
       const title = interaction.message?.embeds?.[0]?.title || "";
-    // Écran exact « 🎮 Jeux » : Rafraîchir ne fait aucune navigation et ne reconstruit rien.
-    // Le retour immédiat empêche tout le routage générique (dont Statut) de s’exécuter.
-    if (title.trim().endsWith("Jeux")) {
-      return interaction.deferUpdate();
-    }
       const isAdminScreen = title.includes("Menu Admin") || title.includes("Give Objet") || title.includes("Réinitialiser") || title.includes("Pouvoirs du bot") || title.includes("Statut du bot") || title.includes("STOP prison") || title.includes("Prison") || title.includes("Réglage dette") || title.includes("Cybersécurité");
       if (!(userId === ADMIN_ONLY_USER_ID && isAdminScreen)) {
         return interaction.reply({ content: "\u274C Seul l'utilisateur de la commande peut utiliser ces boutons.", ephemeral: true });
@@ -7237,6 +7232,11 @@ async function handleZodiComponentInteraction(interaction) {
   if (interaction.customId === "refresh_page") {
     // Lire le titre avant toute condition : évite une référence à title avant sa déclaration.
     const title = interaction.message?.embeds?.[0]?.title || "";
+    // Écran exact « 🎮 Jeux » : Rafraîchir ne fait aucune navigation et ne reconstruit rien.
+    // Le retour immédiat arrête le routage générique (dont le handler Statut).
+    if (title.trim().endsWith("Jeux")) {
+      return interaction.deferUpdate();
+    }
     // Reconstruire la vue active depuis son titre, jamais depuis les IDs des boutons visibles.
     if (/Menu Admin/i.test(title)) {
       const view = buildAdminMenuView();
