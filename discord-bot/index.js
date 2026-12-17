@@ -8317,7 +8317,7 @@ async function handleZodiComponentInteraction(interaction) {
       if ([2, 4, 6, 8, 10, 12, 20, 100].includes(faces)) settings.faces = faces;
     } else if (interaction.customId.startsWith("dice_count_") || interaction.customId === "dice_count_select") {
       const count = Number(interaction.customId === "dice_count_select" ? interaction.values?.[0] : interaction.customId.slice("dice_count_".length));
-      if ([1, 2, 3, 5, 10].includes(count)) settings.count = count;
+      if (Number.isInteger(count) && count >= 1 && count <= 20) settings.count = count;
     }
     savedSettings.dice = settings;
     diceGameSettings.set(userId, savedSettings);
@@ -8367,13 +8367,16 @@ async function handleZodiComponentInteraction(interaction) {
   // --------------------------
   if (interaction.customId === "coin_menu" ||
       interaction.customId.startsWith("coin_count_") ||
+      interaction.customId === "coin_count_select" ||
       interaction.customId === "coin_roll") {
-    const settings = diceGameSettings.get(userId) || { faces: 6, count: 1 };
-    if (interaction.customId.startsWith("coin_count_")) {
-      const count = Number(interaction.customId.slice("coin_count_".length));
-      if ([1, 2, 3, 5, 10].includes(count)) settings.count = count;
+    const savedSettings = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };
+    const settings = savedSettings.coin || (savedSettings.coin = { count: 1 });
+    if (interaction.customId.startsWith("coin_count_") || interaction.customId === "coin_count_select") {
+      const count = Number(interaction.customId === "coin_count_select" ? interaction.values?.[0] : interaction.customId.slice("coin_count_".length));
+      if (Number.isInteger(count) && count >= 1 && count <= 20) settings.count = count;
     }
-    diceGameSettings.set(userId, settings);
+    savedSettings.coin = settings;
+    diceGameSettings.set(userId, savedSettings);
     const results = interaction.customId === "coin_roll"
       ? Array.from({ length: settings.count }, () => Math.random() < 0.5 ? "Pile" : "Face")
       : null;
