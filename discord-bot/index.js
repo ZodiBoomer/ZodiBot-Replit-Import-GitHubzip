@@ -7241,35 +7241,17 @@ async function handleZodiComponentInteraction(interaction) {
       const view = buildMainMenuView();
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
-    // Le menu Jeux contient un bouton Statut : ne jamais déduire la page active
-    // de ses IDs. Rafraîchir doit reconstruire le menu Jeux lui-même.
-    if (title.includes("🎮 Jeux") || title.includes("Jeux")) {
-      const embed = new EmbedBuilder()
-        .setTitle("🎮 Jeux")
-        .setDescription("Choisis un jeu.")
-        .setColor(0x3498db);
-      const row1 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("🪙 Memocoin").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("jeu_shop").setLabel("🛒 Magasin").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("status_info").setLabel("📊 Statut").setStyle(ButtonStyle.Success)
-      );
-      const row2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("🌏 Minecraft").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("jeu_pokemon").setLabel("🌎 Pokemon").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("jeu_dongon").setLabel("🧩 Donjon").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("jeu_calcule").setLabel("🧮 Calcul").setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId("menu_hasard").setLabel("🎲 Hasard").setStyle(ButtonStyle.Success)
-      );
-      const row3 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("💸 Jeux d'argent").setStyle(ButtonStyle.Danger),
-        new ButtonBuilder().setCustomId("jeu_apocalipse_zombi").setLabel("🧟‍♂️ Apocalypse Zombie").setStyle(ButtonStyle.Danger),
-        new ButtonBuilder().setCustomId("jeu_horoscope").setLabel("🔮 Horoscope").setStyle(ButtonStyle.Secondary)
-      );
-      const row4 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("jeu_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-        buildRefreshButton()
-      );
-      return interaction.update({ embeds: [embed], components: [row1, row2, row3, row4] });
+    // Menu Jeux : le bouton Rafraîchir ne doit jamais déclencher la navigation
+    // vers Statut. On accuse réception sans modifier l'embed ni les boutons.
+    const visibleCustomIds = (interaction.message?.components || [])
+      .flatMap(row => row.components || [])
+      .map(component => component.customId || component.custom_id || "");
+    const isGamesMenuWithStatusButton =
+      visibleCustomIds.includes("status_info") &&
+      visibleCustomIds.includes("refresh_page") &&
+      visibleCustomIds.some(id => id.startsWith("jeu_") || id === "menu_hasard" || id === "menu_jeux_argent");
+    if (isGamesMenuWithStatusButton) {
+      return interaction.deferUpdate();
     }
     const ids = getMessageCustomIds(interaction.message);
     if (/^Menu Admin/i.test(title) || /^Menu Jeux/i.test(title) || /^Menu principal/i.test(title)) ids.clear();
