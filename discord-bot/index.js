@@ -13,7 +13,8 @@ const {
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  UserSelectMenuBuilder,\n  StringSelectMenuBuilder,
+  UserSelectMenuBuilder,
+  StringSelectMenuBuilder,
   PermissionsBitField,
   ActivityType,
   Partials
