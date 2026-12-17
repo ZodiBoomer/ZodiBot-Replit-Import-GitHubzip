@@ -7154,9 +7154,8 @@ async function handleZodiComponentInteraction(interaction) {
       const settings = saved.dice || { faces: 6, count: 1, rounds: 1 };
       const modal = new ModalBuilder().setCustomId("dice_settings_modal").setTitle("Paramètres des dés");
       const facesInput = new TextInputBuilder().setCustomId("dice_faces_value").setLabel("Faces par dé (2 à 1000)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.faces)).setMaxLength(4);
-      const countInput = new TextInputBuilder().setCustomId("dice_count_value").setLabel("Nombre de dés par lancer (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.count)).setMaxLength(3);
       const roundsInput = new TextInputBuilder().setCustomId("dice_rounds_value").setLabel("Nombre de lancers (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.rounds)).setMaxLength(3);
-      modal.addComponents(new ActionRowBuilder().addComponents(facesInput), new ActionRowBuilder().addComponents(countInput), new ActionRowBuilder().addComponents(roundsInput));
+      modal.addComponents(new ActionRowBuilder().addComponents(facesInput), new ActionRowBuilder().addComponents(roundsInput));
       return interaction.showModal(modal);
     }
     const settings = saved.coin || { count: 1, rounds: 1 };
@@ -8539,9 +8538,8 @@ async function handleZodiComponentInteraction(interaction) {
     const settings = saved.dice || { faces: 6, count: 1, rounds: 1 };
     const modal = new ModalBuilder().setCustomId("dice_settings_modal").setTitle("Paramètres des dés");
     const facesInput = new TextInputBuilder().setCustomId("dice_faces_value").setLabel("Faces par dé (2 à 1000)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.faces)).setMaxLength(4);
-    const countInput = new TextInputBuilder().setCustomId("dice_count_value").setLabel("Nombre de dés par lancer (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.count)).setMaxLength(3);
     const roundsInput = new TextInputBuilder().setCustomId("dice_rounds_value").setLabel("Nombre de lancers (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.rounds)).setMaxLength(3);
-    modal.addComponents(new ActionRowBuilder().addComponents(facesInput), new ActionRowBuilder().addComponents(countInput), new ActionRowBuilder().addComponents(roundsInput));
+    modal.addComponents(new ActionRowBuilder().addComponents(facesInput), new ActionRowBuilder().addComponents(roundsInput));
     return interaction.showModal(modal);
   }
 
@@ -8561,10 +8559,9 @@ async function handleZodiComponentInteraction(interaction) {
     settings.rounds = Number.isInteger(settings.rounds) && settings.rounds >= 1 && settings.rounds <= 100 ? settings.rounds : 1;
     if (interaction.customId === "dice_settings_modal") {
       const faces = Number(interaction.fields.getTextInputValue("dice_faces_value"));
-      const count = Number(interaction.fields.getTextInputValue("dice_count_value"));
       const rounds = Number(interaction.fields.getTextInputValue("dice_rounds_value"));
-      if (!Number.isInteger(faces) || faces < 2 || faces > 1000 || !Number.isInteger(count) || count < 1 || count > 100 || !Number.isInteger(rounds) || rounds < 1 || rounds > 100 || count * rounds > 500) return interaction.reply({ content: "Valeurs invalides : faces 2–1000, dés et lancers 1–100, maximum 500 dés lancés au total.", ephemeral: true });
-      settings.faces = faces; settings.count = count; settings.rounds = rounds;
+      if (!Number.isInteger(faces) || faces < 2 || faces > 1000 || !Number.isInteger(rounds) || rounds < 1 || rounds > 100) return interaction.reply({ content: "Valeurs invalides : faces 2–1000, lancers 1–100.", ephemeral: true });
+      settings.faces = faces; settings.count = 1; settings.rounds = rounds;
     }
     settings.rounds = Number.isInteger(settings.rounds) && settings.rounds >= 1 && settings.rounds <= 20 ? settings.rounds : 1;
     if (interaction.customId.startsWith("dice_faces_") || interaction.customId === "dice_faces_select") {
@@ -8588,7 +8585,6 @@ async function handleZodiComponentInteraction(interaction) {
       .setDescription("Saisis librement tes valeurs avec « Saisir mes paramètres », puis lance.")
       .addFields(
         { name: "Faces par dé", value: String(settings.faces), inline: true },
-        { name: "Nombre de dés par lancer", value: String(settings.count), inline: true },
         { name: "Nombre de lancers", value: String(settings.rounds), inline: true }
       );
     if (results) {
@@ -12843,18 +12839,15 @@ async function handleZodiModalInteraction(modalInteraction) {
     };
     if (cid === "dice_settings_modal") {
       const faces = Number(modalInteraction.fields.getTextInputValue("dice_faces_value"));
-      const count = Number(modalInteraction.fields.getTextInputValue("dice_count_value"));
       const rounds = Number(modalInteraction.fields.getTextInputValue("dice_rounds_value"));
       if (!Number.isInteger(faces) || faces < 2 || faces > 1000 ||
-          !Number.isInteger(count) || count < 1 || count > 100 ||
-          !Number.isInteger(rounds) || rounds < 1 || rounds > 100 ||
-          count * rounds > 500) {
+          !Number.isInteger(rounds) || rounds < 1 || rounds > 100) {
         return modalInteraction.reply({
-          content: "Valeurs invalides : faces 2–1000, dés et lancers 1–100, maximum 500 dés lancés au total.",
+          content: "Valeurs invalides : faces 2–1000, lancers 1–100.",
           ephemeral: true
         });
       }
-      savedSettings.dice = { faces, count, rounds };
+      savedSettings.dice = { faces, count: 1, rounds };
     } else {
       const count = Number(modalInteraction.fields.getTextInputValue("coin_count_value"));
       const rounds = Number(modalInteraction.fields.getTextInputValue("coin_rounds_value"));
