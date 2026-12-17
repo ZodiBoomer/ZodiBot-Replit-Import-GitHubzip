@@ -13,7 +13,7 @@ const {
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  UserSelectMenuBuilder,
+  UserSelectMenuBuilder,\n  StringSelectMenuBuilder,
   PermissionsBitField,
   ActivityType,
   Partials
@@ -7341,7 +7341,7 @@ async function handleZodiComponentInteraction(interaction) {
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
 
-    if (ids.has("status_select_user") || ids.has("status_info") || ids.has("status_classement")) {
+    if (title.includes("Statut") || title.includes("Classement global") || title.includes("Classement") || title.includes("Mon statut")) {
       const memberName = interaction.member?.displayName || interaction.user.username;
       const embed = buildStatusEmbed(userId, memberName);
       const userSelect = new UserSelectMenuBuilder()
@@ -8308,7 +8308,7 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId.startsWith("dice_faces_") ||
       interaction.customId.startsWith("dice_count_") ||
       interaction.customId === "dice_roll") {
-    const settings = diceGameSettings.get(userId) || { faces: 6, count: 1 };
+    const savedSettings = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };\n    const settings = savedSettings.dice || (savedSettings.dice = { faces: 6, count: 1 });
     if (interaction.customId.startsWith("dice_faces_")) {
       const faces = Number(interaction.customId.slice("dice_faces_".length));
       if ([2, 4, 6, 8, 10, 12, 20, 100].includes(faces)) settings.faces = faces;
@@ -8316,7 +8316,7 @@ async function handleZodiComponentInteraction(interaction) {
       const count = Number(interaction.customId.slice("dice_count_".length));
       if ([1, 2, 3, 5, 10].includes(count)) settings.count = count;
     }
-    diceGameSettings.set(userId, settings);
+    savedSettings.dice = settings;\n    diceGameSettings.set(userId, savedSettings);
     const results = interaction.customId === "dice_roll"
       ? Array.from({ length: settings.count }, () => Math.floor(Math.random() * settings.faces) + 1)
       : null;
@@ -8334,14 +8334,15 @@ async function handleZodiComponentInteraction(interaction) {
         { name: "Total", value: `**${results.reduce((a, b) => a + b, 0)}**`, inline: true }
       );
     }
-    const rowFaces1 = new ActionRowBuilder().addComponents(
-      ...[2, 4, 6, 8, 10].map(n => new ButtonBuilder().setCustomId(`dice_faces_${n}`).setLabel(`D${n}`).setStyle(settings.faces === n ? ButtonStyle.Success : ButtonStyle.Secondary))
-    );
-    const rowFaces2 = new ActionRowBuilder().addComponents(
-      ...[12, 20, 100].map(n => new ButtonBuilder().setCustomId(`dice_faces_${n}`).setLabel(`D${n}`).setStyle(settings.faces === n ? ButtonStyle.Success : ButtonStyle.Secondary))
+    const rowFaces = new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder().setCustomId("dice_faces_select").setPlaceholder(`Faces du dé (D${settings.faces})`).addOptions(
+        ...[2, 4, 6, 8, 10, 12, 20, 100].map(n => ({ label: `Dé ${n} faces (D${n})`, value: String(n), default: settings.faces === n }))
+      )
     );
     const rowCount = new ActionRowBuilder().addComponents(
-      ...[1, 2, 3, 5, 10].map(n => new ButtonBuilder().setCustomId(`dice_count_${n}`).setLabel(`${n} dé${n > 1 ? "s" : ""}`).setStyle(settings.count === n ? ButtonStyle.Success : ButtonStyle.Secondary))
+      new StringSelectMenuBuilder().setCustomId("dice_count_select").setPlaceholder(`${settings.count} dé${settings.count > 1 ? "s" : ""} sélectionné`).addOptions(
+        ...Array.from({ length: 20 }, (_, i) => i + 1).map(n => ({ label: `${n} dé${n > 1 ? "s" : ""}`, value: String(n), default: settings.count === n }))
+      )
     );
     const rowRoll = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("dice_roll").setLabel("🎲 Lancer").setStyle(ButtonStyle.Primary)
@@ -8351,7 +8352,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
       buildRefreshButton()
     );
-    return interaction.update({ embeds: [embed], components: [rowFaces1, rowFaces2, rowCount, rowRoll, rowBottom] });
+    return interaction.update({ embeds: [embed], components: [rowFaces, rowCount, rowRoll, rowBottom] });
   }
 
   // --------------------------
@@ -8385,7 +8386,9 @@ async function handleZodiComponentInteraction(interaction) {
       );
     }
     const rowCount = new ActionRowBuilder().addComponents(
-      ...[1, 2, 3, 5, 10].map(n => new ButtonBuilder().setCustomId(`coin_count_${n}`).setLabel(`${n} lancer${n > 1 ? "s" : ""}`).setStyle(settings.count === n ? ButtonStyle.Success : ButtonStyle.Secondary))
+      new StringSelectMenuBuilder().setCustomId("coin_count_select").setPlaceholder(`${settings.count} pièce${settings.count > 1 ? "s" : ""} sélectionnée${settings.count > 1 ? "s" : ""}`).addOptions(
+        ...Array.from({ length: 20 }, (_, i) => i + 1).map(n => ({ label: `${n} pièce${n > 1 ? "s" : ""}`, value: String(n), default: settings.count === n }))
+      )
     );
     const rowRoll = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("coin_roll").setLabel("🪙 Lancer").setStyle(ButtonStyle.Primary)
