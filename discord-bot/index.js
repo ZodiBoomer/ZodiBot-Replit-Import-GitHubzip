@@ -7108,6 +7108,33 @@ async function handleZodiComponentInteraction(interaction) {
   if (interaction.type !== InteractionType.MessageComponent) return;
   const userId = interaction.user.id;
   const customId = typeof interaction.customId === "string" ? interaction.customId : "";
+  // Handle Retour immediately, before any other menu/game route can consume it.
+  if (customId === "back_main" || customId === "jeu_back") {
+    const title = interaction.message?.embeds?.[0]?.title || "";
+    const adminRelated = title.includes("Menu Admin") || title.includes("Give Objet") || title.includes("Suivi") || title.includes("Pouvoirs du bot") || title.includes("Statut du bot") || title.includes("Classement global") || title.includes("Prison") || title.includes("Réglage dette") || title.includes("Cybersécurité");
+    if (adminRelated && interaction.user.id !== ADMIN_ONLY_USER_ID) {
+      return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true }).catch(() => {});
+    }
+    const mainMenu = buildMainMenuView();
+    try {
+      return await interaction.update({ embeds: [mainMenu.embed], components: mainMenu.components });
+    } catch (updateError) {
+      try {
+        if (interaction.message) {
+          await interaction.message.edit({ embeds: [mainMenu.embed], components: mainMenu.components });
+          if (!interaction.replied && !interaction.deferred) {
+            await interaction.reply({ content: "✅ Retour au menu principal.", ephemeral: true }).catch(() => {});
+          }
+          return;
+        }
+      } catch (editError) {}
+      if (!interaction.replied && !interaction.deferred) {
+        return interaction.reply({ content: "❌ Impossible de revenir au menu principal. Réessaie.", ephemeral: true }).catch(() => {});
+      }
+      return;
+    }
+  }
+
   if (customId === "ui_presence_prev" || customId === "ui_presence_next") {
     if (interaction.user.id !== ADMIN_ONLY_USER_ID) {
       try { return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true }); } catch (e) { return; }
@@ -12190,41 +12217,6 @@ async function handleZodiComponentInteraction(interaction) {
       return interaction.followUp({ content: `\u2705 Pouvoir utilisé. Attente de vol réinitialisée. (Restant: ${bal.resetStealPower})`, ephemeral: true });
     }
 
-  // --------------------------
-  // RETOUR MENU PRINCIPAL
-  // --------------------------
-  if (interaction.customId === "back_main" || interaction.customId === "jeu_back") {
-    // If this back button is on an admin-related message, restrict it to the admin user
-    const title = interaction.message?.embeds?.[0]?.title || "";
-    const adminRelated = title.includes("Menu Admin") || title.includes("Give Objet") || title.includes("Suivi") || title.includes("Pouvoirs du bot") || title.includes("Statut du bot") || title.includes("Classement global") || title.includes("Prison") || title.includes("Réglage dette") || title.includes("Cybersécurité");
-    if (adminRelated && interaction.user.id !== ADMIN_ONLY_USER_ID) {
-      try { return interaction.reply({ content: '❌ Accès réservé (admin unique).', ephemeral: true }); } catch (e) { return; }
-    }
-
-    // Toujours restaurer le menu principal via le constructeur commun.
-    // Le bouton Retour du menu Jeux ne dépend d'aucun historique de navigation.
-    const mainMenu = buildMainMenuView();
-    try {
-      return await interaction.update({ embeds: [mainMenu.embed], components: mainMenu.components });
-    } catch (updateError) {
-      // Secours si Discord refuse l'update de l'interaction : éditer le message existant.
-      try {
-        if (interaction.message) {
-          await interaction.message.edit({ embeds: [mainMenu.embed], components: mainMenu.components });
-          if (!interaction.replied && !interaction.deferred) {
-            await interaction.reply({ content: "✅ Retour au menu principal.", ephemeral: true }).catch(() => {});
-          }
-          return;
-        }
-      } catch (editError) {}
-      try {
-        if (!interaction.replied && !interaction.deferred) {
-          return await interaction.reply({ content: "❌ Impossible de restaurer le menu principal. Réessaie.", ephemeral: true });
-        }
-      } catch (replyError) {}
-      return;
-    }
-  }
 
   // --------------------------
   // MEMOCOIN
