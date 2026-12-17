@@ -7230,6 +7230,9 @@ async function handleZodiComponentInteraction(interaction) {
   // Modals Minecraft (quantité) désactivées pour éviter les fenêtres supplémentaires.
 
   if (interaction.customId === "refresh_page") {
+    // Rafraîchir ne doit jamais router vers une sous-page selon les IDs des boutons visibles.
+    // On réaffiche uniquement l'écran courant, sans changer de vue.
+    return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
     const title = interaction.message?.embeds?.[0]?.title || "";
     const ids = getMessageCustomIds(interaction.message);
     // Les IDs décrivent les boutons présents, pas la page active : neutraliser les
