@@ -7693,6 +7693,9 @@ async function handleZodiComponentInteraction(interaction) {
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
 
+    return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
+  }
+
   // --------------------------
   // MENU JEUX
   // --------------------------
@@ -7734,9 +7737,6 @@ async function handleZodiComponentInteraction(interaction) {
     );
 
     return interaction.update({ embeds: [embed], components: [row1, row2, row3, row4] });
-  }
-
-    return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
   }
 
   if (interaction.customId === "police_reduce_wait") {
