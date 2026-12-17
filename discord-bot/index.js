@@ -7176,6 +7176,10 @@ async function handleZodiComponentInteraction(interaction) {
   if (interaction.customId === "refresh_page") {
     const title = interaction.message?.embeds?.[0]?.title || "";
     const ids = getMessageCustomIds(interaction.message);
+    // Dés et pile-ou-face : rester sur l’écran affiché, sans basculer vers un autre onglet.
+    if (title.includes("Jeux de hasard — Dés") || title.includes("Jeux de hasard — Pile ou face")) {
+      return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
+    }
     const isGameScreen =
       ids.has("roulette_spin") ||
       ids.has("casino_play") ||
