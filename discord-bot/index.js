@@ -7091,9 +7091,39 @@ zodiClient.on("messageCreate", async msg => {
 // ==========================
 // INTERACTIONS
 // ==========================
-// Historique de navigation par message : les boutons Retour reviennent à l'écran précédent.
+// Historique universel par message : chaque changement d'écran est empilé,
+// puis tous les boutons Retour dépilent exactement une vue. L'historique est
+// sauvegardé pour survivre aux redémarrages et aux redéploiements du bot.
+const ZODI_NAVIGATION_HISTORY_FILE = path.join(__dirname, "navigation_history.json");
+const ZODI_NAVIGATION_HISTORY_MAX_MESSAGES = 250;
+const ZODI_NAVIGATION_HISTORY_MAX_SCREENS = 25;
 const zodiNavigationHistory = new Map();
 let suppressNavigationHistoryPush = false;
+
+function loadZodiNavigationHistory() {
+  try {
+    if (!fs.existsSync(ZODI_NAVIGATION_HISTORY_FILE)) return;
+    const parsed = JSON.parse(fs.readFileSync(ZODI_NAVIGATION_HISTORY_FILE, "utf8"));
+    for (const [messageId, history] of Object.entries(parsed || {})) {
+      if (Array.isArray(history) && history.length) {
+        zodiNavigationHistory.set(messageId, history.slice(-ZODI_NAVIGATION_HISTORY_MAX_SCREENS));
+      }
+    }
+  } catch (error) {
+    console.error("Chargement historique navigation impossible:", error?.message || error);
+  }
+}
+
+function saveZodiNavigationHistory() {
+  try {
+    const entries = Array.from(zodiNavigationHistory.entries()).slice(-ZODI_NAVIGATION_HISTORY_MAX_MESSAGES);
+    fs.writeFileSync(ZODI_NAVIGATION_HISTORY_FILE, JSON.stringify(Object.fromEntries(entries)), "utf8");
+  } catch (error) {
+    console.error("Sauvegarde historique navigation impossible:", error?.message || error);
+  }
+}
+
+loadZodiNavigationHistory();
 function getNavigationScreenKey(embeds, components) {
   const title = embeds?.[0]?.title || embeds?.[0]?.data?.title || "";
   const ids = [];
@@ -7151,6 +7181,7 @@ async function handleZodiComponentInteraction(interaction) {
       const previousScreen = history.pop();
       if (!history.length) zodiNavigationHistory.delete(messageId);
       else zodiNavigationHistory.set(messageId, history);
+      saveZodiNavigationHistory();
       suppressNavigationHistoryPush = true;
       try {
         return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
@@ -7252,8 +7283,9 @@ async function handleZodiComponentInteraction(interaction) {
         if (!suppressNavigationHistoryPush && previousKey && nextKey && previousKey !== nextKey) {
           const history = zodiNavigationHistory.get(messageId) || [];
           history.push({ embeds: previousEmbeds, components: previousComponents });
-          if (history.length > 25) history.shift();
+          if (history.length > ZODI_NAVIGATION_HISTORY_MAX_SCREENS) history.shift();
           zodiNavigationHistory.set(messageId, history);
+          saveZodiNavigationHistory();
         }
       }
       if (interaction.deferred || interaction.replied) {
