@@ -7143,12 +7143,14 @@ async function handleZodiComponentInteraction(interaction) {
     .flatMap(row => row.components || [])
     .find(component => (component.customId || component.custom_id) === customId);
   const returnLabel = returnButton?.label || returnButton?.data?.label || "";
-  if (/retour/i.test(returnLabel) && interaction.message?.id) {
-    const history = zodiNavigationHistory.get(interaction.message.id) || [];
+  const returnIds = new Set(["back_main", "jeu_back", "back_admin", "menu_jeux", "hasard_back", "dice_back_hasard", "coin_back_hasard", "reset_game_back"]);
+  if ((/retour/i.test(returnLabel) || returnIds.has(customId)) && interaction.message) {
+    const messageId = interaction.message.id;
+    const history = messageId ? (zodiNavigationHistory.get(messageId) || []) : [];
     if (history.length) {
       const previousScreen = history.pop();
-      if (!history.length) zodiNavigationHistory.delete(interaction.message.id);
-      else zodiNavigationHistory.set(interaction.message.id, history);
+      if (!history.length) zodiNavigationHistory.delete(messageId);
+      else zodiNavigationHistory.set(messageId, history);
       suppressNavigationHistoryPush = true;
       try {
         return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
@@ -7157,13 +7159,19 @@ async function handleZodiComponentInteraction(interaction) {
       }
     }
 
-    // Secours si l'historique n'existe pas (bot redémarré ou ancien message).
-    const currentTitle = interaction.message?.embeds?.[0]?.title || "";
-    let fallbackView = null;
-    if (customId === "back_admin") {
+    // Navigation de secours par écran : fonctionne aussi pour les messages existants
+    // et lorsque l'historique en mémoire a été perdu au redémarrage du bot.
+    const currentTitle = interaction.message.embeds?.[0]?.title || "";
+    const visibleIds = (interaction.message.components || [])
+      .flatMap(row => row.components || [])
+      .map(component => component.customId || component.custom_id || "");
+    let fallbackView;
+    if (customId === "back_admin" || currentTitle.includes("Menu Admin")) {
       if (userId !== ADMIN_ONLY_USER_ID) return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true });
       fallbackView = buildAdminMenuView();
-    } else if (customId === "hasard_back" || customId === "dice_back_hasard" || customId === "coin_back_hasard") {
+    } else if (/Jeux de hasard — (Dés|Pile ou face)/i.test(currentTitle) ||
+        visibleIds.includes("dice_configure") || visibleIds.includes("coin_configure") ||
+        ["dice_back_hasard", "coin_back_hasard"].includes(customId)) {
       fallbackView = {
         embed: new EmbedBuilder().setTitle("🎲 Jeux de hasard").setDescription("Choisis un jeu de hasard.").setColor(0x5865f2),
         components: [
@@ -7174,19 +7182,10 @@ async function handleZodiComponentInteraction(interaction) {
           new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary), buildRefreshButton())
         ]
       };
-    } else if (customId === "menu_jeux" || customId === "jeu_back" || customId === "back_main") {
+    } else if (currentTitle.includes("Jeux de hasard") || customId === "hasard_back") {
       fallbackView = buildMainMenuView();
-    } else if (currentTitle.includes("Jeux de hasard")) {
-      fallbackView = {
-        embed: new EmbedBuilder().setTitle("🎲 Jeux de hasard").setDescription("Choisis un jeu de hasard.").setColor(0x5865f2),
-        components: [
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
-          ),
-          new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary), buildRefreshButton())
-        ]
-      };
+    } else if (customId === "menu_jeux" || customId === "jeu_back" || customId === "back_main" || currentTitle.includes("Jeux")) {
+      fallbackView = buildMainMenuView();
     } else {
       fallbackView = buildMainMenuView();
     }
