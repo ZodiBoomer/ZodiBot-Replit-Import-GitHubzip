@@ -7173,8 +7173,12 @@ async function handleZodiComponentInteraction(interaction) {
     .flatMap(row => row.components || [])
     .find(component => (component.customId || component.custom_id) === customId);
   const returnLabel = returnButton?.label || returnButton?.data?.label || "";
-  const returnIds = new Set(["back_main", "jeu_back", "back_admin", "menu_jeux", "hasard_back", "dice_back_hasard", "coin_back_hasard", "reset_game_back"]);
-  if ((/retour/i.test(returnLabel) || returnIds.has(customId)) && interaction.message) {
+  const returnIds = new Set(["back_main", "jeu_back", "back_admin", "hasard_back", "dice_back_hasard", "coin_back_hasard", "reset_game_back"]);
+  // menu_jeux ouvre le menu Jeux depuis le menu principal et sert aussi de Retour dans les sous-écrans.
+  // Ne l'intercepter comme Retour que hors menu principal.
+  const currentMenuTitle = interaction.message?.embeds?.[0]?.title || "";
+  const isMenuJeuxBack = customId === "menu_jeux" && !/Menu Principal/i.test(currentMenuTitle);
+  if ((/retour/i.test(returnLabel) || returnIds.has(customId) || isMenuJeuxBack) && interaction.message) {
     const messageId = interaction.message.id;
     const history = messageId ? (zodiNavigationHistory.get(messageId) || []) : [];
     if (history.length) {
