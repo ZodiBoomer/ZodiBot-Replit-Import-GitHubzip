@@ -12736,6 +12736,50 @@ async function handleZodiModalInteraction(modalInteraction) {
     try { return modalInteraction.reply({ content: "🛠️ Le bot est en maintenance. Seul l'administrateur peut l'utiliser.", ephemeral: true }); } catch (e) { return; }
   }
   const cid = modalInteraction.customId || '';
+
+  // Save the free-entry game settings submitted by the Discord modals.
+  // These modal submits are handled here (not by the MessageComponent handler).
+  if (cid === "dice_settings_modal" || cid === "coin_settings_modal") {
+    const uid = modalInteraction.user?.id;
+    if (!uid) return modalInteraction.reply({ content: "Impossible d'identifier ton compte Discord.", ephemeral: true });
+    const savedSettings = diceGameSettings.get(uid) || {
+      dice: { faces: 6, count: 1, rounds: 1 },
+      coin: { count: 1, rounds: 1 }
+    };
+    if (cid === "dice_settings_modal") {
+      const faces = Number(modalInteraction.fields.getTextInputValue("dice_faces_value"));
+      const count = Number(modalInteraction.fields.getTextInputValue("dice_count_value"));
+      const rounds = Number(modalInteraction.fields.getTextInputValue("dice_rounds_value"));
+      if (!Number.isInteger(faces) || faces < 2 || faces > 1000 ||
+          !Number.isInteger(count) || count < 1 || count > 100 ||
+          !Number.isInteger(rounds) || rounds < 1 || rounds > 100 ||
+          count * rounds > 500) {
+        return modalInteraction.reply({
+          content: "Valeurs invalides : faces 2–1000, dés et lancers 1–100, maximum 500 dés lancés au total.",
+          ephemeral: true
+        });
+      }
+      savedSettings.dice = { faces, count, rounds };
+    } else {
+      const count = Number(modalInteraction.fields.getTextInputValue("coin_count_value"));
+      const rounds = Number(modalInteraction.fields.getTextInputValue("coin_rounds_value"));
+      if (!Number.isInteger(count) || count < 1 || count > 100 ||
+          !Number.isInteger(rounds) || rounds < 1 || rounds > 100 ||
+          count * rounds > 500) {
+        return modalInteraction.reply({
+          content: "Valeurs invalides : pièces et lancers 1–100, maximum 500 pièces lancées au total.",
+          ephemeral: true
+        });
+      }
+      savedSettings.coin = { count, rounds };
+    }
+    diceGameSettings.set(uid, savedSettings);
+    return modalInteraction.reply({
+      content: "✅ Tes paramètres sont enregistrés ! Retourne au jeu et appuie sur **Lancer**.",
+      ephemeral: true
+    });
+  }
+
   if (!(cid.startsWith('memocoin_modal_') || cid.startsWith('steal_modal_') || cid.startsWith('donate_modal_') || cid.startsWith('chatgpt_modal_') || cid.startsWith('zodi_chat_modal_') || cid.startsWith('shop_qty_modal_') || cid.startsWith('game_shop_qty_modal_') || cid.startsWith('merchant_qty_modal_') || cid.startsWith('bank_convert_modal_') || cid.startsWith('mc_craft_qty_modal_') || cid.startsWith('mc_smelt_qty_modal_') || cid.startsWith('cyber_modal_'))) return;
 
   if (cid.startsWith("cyber_modal_tempban_") || cid.startsWith("cyber_modal_silence_")) {
