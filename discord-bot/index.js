@@ -8308,7 +8308,8 @@ async function handleZodiComponentInteraction(interaction) {
       interaction.customId.startsWith("dice_faces_") ||
       interaction.customId.startsWith("dice_count_") ||
       interaction.customId === "dice_roll") {
-    const savedSettings = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };\n    const settings = savedSettings.dice || (savedSettings.dice = { faces: 6, count: 1 });
+    const savedSettings = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };
+    const settings = savedSettings.dice || (savedSettings.dice = { faces: 6, count: 1 });
     if (interaction.customId.startsWith("dice_faces_")) {
       const faces = Number(interaction.customId.slice("dice_faces_".length));
       if ([2, 4, 6, 8, 10, 12, 20, 100].includes(faces)) settings.faces = faces;
@@ -8316,7 +8317,8 @@ async function handleZodiComponentInteraction(interaction) {
       const count = Number(interaction.customId.slice("dice_count_".length));
       if ([1, 2, 3, 5, 10].includes(count)) settings.count = count;
     }
-    savedSettings.dice = settings;\n    diceGameSettings.set(userId, savedSettings);
+    savedSettings.dice = settings;
+    diceGameSettings.set(userId, savedSettings);
     const results = interaction.customId === "dice_roll"
       ? Array.from({ length: settings.count }, () => Math.floor(Math.random() * settings.faces) + 1)
       : null;
@@ -8330,7 +8332,8 @@ async function handleZodiComponentInteraction(interaction) {
       );
     if (results) {
       embed.addFields(
-        { name: "Résultat de chaque dé", value: results.map((n, i) => `🎲 Dé ${i + 1} : **${n}**`).join("\n"), inline: false },
+        { name: "Résultat de chaque dé", value: results.map((n, i) => `🎲 Dé ${i + 1} : **${n}**`).join("
+"), inline: false },
         { name: "Total", value: `**${results.reduce((a, b) => a + b, 0)}**`, inline: true }
       );
     }
@@ -8381,7 +8384,8 @@ async function handleZodiComponentInteraction(interaction) {
       const piles = results.filter(result => result === "Pile").length;
       const faces = results.length - piles;
       embed.addFields(
-        { name: "Résultat de chaque lancer", value: results.map((result, i) => `🪙 Lancer ${i + 1} : **${result}**`).join("\n"), inline: false },
+        { name: "Résultat de chaque lancer", value: results.map((result, i) => `🪙 Lancer ${i + 1} : **${result}**`).join("
+"), inline: false },
         { name: "Total", value: `Pile : **${piles}** | Face : **${faces}**`, inline: true }
       );
     }
