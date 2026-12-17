@@ -7393,23 +7393,11 @@ async function handleZodiComponentInteraction(interaction) {
     }
 
     if (title.includes("Statut") || title.includes("Classement global") || title.includes("Classement") || title.includes("Mon statut")) {
+      // Rafraîchir uniquement les données de l'écran Statut : ne pas recréer ni changer ses onglets/boutons.
       const memberName = interaction.member?.displayName || interaction.user.username;
       const embed = buildStatusEmbed(userId, memberName);
-      const userSelect = new UserSelectMenuBuilder()
-        .setCustomId("status_select_user")
-        .setPlaceholder("Voir le statut d'un membre...")
-        .setMinValues(1)
-        .setMaxValues(1);
-      const row1 = new ActionRowBuilder().addComponents(userSelect);
-      const row2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Mon statut").setStyle(ButtonStyle.Primary).setDisabled(true),
-        new ButtonBuilder().setCustomId("status_classement").setLabel("\u{1F3C6} Classement").setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-        buildRefreshButton(),
-      );
-      return interaction.update({ embeds: [embed], components: [row1, row2] });
+      return interaction.update({ embeds: [embed], components: interaction.message.components });
     }
-
     if (
       ids.has("chatgpt_ask") ||
       ids.has("zodi_chat_topic_free") ||
