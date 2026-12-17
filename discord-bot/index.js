@@ -7230,9 +7230,16 @@ async function handleZodiComponentInteraction(interaction) {
   // Modals Minecraft (quantité) désactivées pour éviter les fenêtres supplémentaires.
 
   if (interaction.customId === "refresh_page") {
-    // Rafraîchir ne doit jamais router vers une sous-page selon les IDs des boutons visibles.
-    // On réaffiche uniquement l'écran courant, sans changer de vue.
-    return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
+    // Déterminer la vue par son titre avant d'interpréter les IDs des boutons.
+    // Les menus peuvent contenir des boutons d'autres pages (ex. Statut).
+    if (/^Menu Admin/i.test(title)) {
+      const view = buildAdminMenuView();
+      return interaction.update({ embeds: [view.embed], components: view.components });
+    }
+    if (/^Menu principal/i.test(title)) {
+      const view = buildMainMenuView();
+      return interaction.update({ embeds: [view.embed], components: view.components });
+    }
     const title = interaction.message?.embeds?.[0]?.title || "";
     const ids = getMessageCustomIds(interaction.message);
     // Les IDs décrivent les boutons présents, pas la page active : neutraliser les
