@@ -7090,6 +7090,7 @@ zodiClient.on("messageCreate", async msg => {
 // ==========================
 // Historique de navigation par message : les boutons Retour reviennent à l'écran précédent.
 const zodiNavigationHistory = new Map();
+let suppressNavigationHistoryPush = false;
 function getNavigationScreenKey(embeds, components) {
   const title = embeds?.[0]?.title || embeds?.[0]?.data?.title || "";
   const ids = [];
@@ -7164,7 +7165,7 @@ async function handleZodiComponentInteraction(interaction) {
         const nextComponents = options.components || previousComponents;
         const previousKey = getNavigationScreenKey(previousEmbeds, previousComponents);
         const nextKey = getNavigationScreenKey(nextEmbeds, nextComponents);
-        if (previousKey && nextKey && previousKey !== nextKey) {
+        if (!suppressNavigationHistoryPush && previousKey && nextKey && previousKey !== nextKey) {
           const history = zodiNavigationHistory.get(messageId) || [];
           history.push({ embeds: previousEmbeds, components: previousComponents });
           if (history.length > 25) history.shift();
@@ -7214,8 +7215,16 @@ async function handleZodiComponentInteraction(interaction) {
       const previousScreen = history.pop();
       if (!history.length) zodiNavigationHistory.delete(interaction.message.id);
       else zodiNavigationHistory.set(interaction.message.id, history);
-      return interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
+      // Ne pas ré-enregistrer l'écran quitté pendant la restauration du précédent.
+      suppressNavigationHistoryPush = true;
+      try {
+        return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
+      } finally {
+        suppressNavigationHistoryPush = false;
+      }
     }
+    // Ne jamais laisser un ancien handler Retour envoyer l'utilisateur au menu principal.
+    return interaction.followUp({ content: "↩️ Aucun écran précédent enregistré pour ce message. Reste sur cet écran et réouvre le menu depuis son bouton dédié.", ephemeral: true });
   }
 
   // Modals Minecraft (quantité) désactivées pour éviter les fenêtres supplémentaires.
@@ -7223,6 +7232,9 @@ async function handleZodiComponentInteraction(interaction) {
   if (interaction.customId === "refresh_page") {
     const title = interaction.message?.embeds?.[0]?.title || "";
     const ids = getMessageCustomIds(interaction.message);
+    // Les IDs décrivent les boutons présents, pas la page active : neutraliser les
+    // identifiants des menus qui contiennent des boutons de sous-pages (ex. Statut).
+    if (/^Menu Admin/i.test(title) || /^Menu Jeux/i.test(title) || /^Menu principal/i.test(title)) ids.clear();
     // Dés et pile-ou-face : rester sur l’écran affiché, sans basculer vers un autre onglet.
     if (title.includes("Jeux de hasard — Dés") || title.includes("Jeux de hasard — Pile ou face")) {
       return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
