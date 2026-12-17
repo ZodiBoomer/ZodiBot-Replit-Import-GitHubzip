@@ -7693,6 +7693,49 @@ async function handleZodiComponentInteraction(interaction) {
       return interaction.update({ embeds: [view.embed], components: view.components });
     }
 
+  // --------------------------
+  // MENU JEUX
+  // --------------------------
+  // Bouton dédié du menu principal : distinct des boutons Retour menu_jeux utilisés ailleurs.
+  if (interaction.customId === "menu_jeux" || interaction.customId === "main_open_games") {
+    if (isInPrison(userId)) {
+      const blocked = buildPrisonBlockedView(userId);
+      return interaction.update({ embeds: [blocked.embed], components: blocked.components });
+    }
+    if (hasPoliceLock(userId)) {
+      const blocked = buildPoliceBlockedView(userId);
+      return interaction.update({ embeds: [blocked.embed], components: blocked.components });
+    }
+    const embed = new EmbedBuilder()
+      .setTitle("\u{1F3AE} Jeux")
+      .setDescription("Choisis un jeu.")
+      .setColor(0x3498db);
+
+    const row1 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("\u{1FA99} Memocoin").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("jeu_shop").setLabel("\u{1F6D2} Magasin").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Statut").setStyle(ButtonStyle.Success)
+    );
+    const row2 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("\ud83c\udf0f Minecraft").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("jeu_pokemon").setLabel("\ud83c\udf0e Pokemon").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("jeu_dongon").setLabel("\ud83e\udde8 Donjon").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("jeu_calcule").setLabel("\u{1F9EE} Calcul").setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId("menu_hasard").setLabel("🎲 Hasard").setStyle(ButtonStyle.Success)
+    );
+    const row3 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F4B8} Jeux d'argent").setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId("jeu_apocalipse_zombi").setLabel("\ud83e\udddf\u200d\u2642\ufe0f Apocalypse Zombie").setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId("jeu_horoscope").setLabel("🔮 Horoscope").setStyle(ButtonStyle.Secondary),
+    );
+    const row4 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
+      buildRefreshButton()
+    );
+
+    return interaction.update({ embeds: [embed], components: [row1, row2, row3, row4] });
+  }
+
     return interaction.update({ embeds: interaction.message.embeds, components: interaction.message.components });
   }
 
@@ -8470,48 +8513,6 @@ async function handleZodiComponentInteraction(interaction) {
     return interaction.showModal(modal);
   }
 
-  // --------------------------
-  // MENU JEUX
-  // --------------------------
-  // Bouton dédié du menu principal : distinct des boutons Retour menu_jeux utilisés ailleurs.
-  if (interaction.customId === "menu_jeux" || interaction.customId === "main_open_games") {
-    if (isInPrison(userId)) {
-      const blocked = buildPrisonBlockedView(userId);
-      return interaction.update({ embeds: [blocked.embed], components: blocked.components });
-    }
-    if (hasPoliceLock(userId)) {
-      const blocked = buildPoliceBlockedView(userId);
-      return interaction.update({ embeds: [blocked.embed], components: blocked.components });
-    }
-    const embed = new EmbedBuilder()
-      .setTitle("\u{1F3AE} Jeux")
-      .setDescription("Choisis un jeu.")
-      .setColor(0x3498db);
-
-    const row1 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("\u{1FA99} Memocoin").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("jeu_shop").setLabel("\u{1F6D2} Magasin").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Statut").setStyle(ButtonStyle.Success)
-    );
-    const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("\ud83c\udf0f Minecraft").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("jeu_pokemon").setLabel("\ud83c\udf0e Pokemon").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("jeu_dongon").setLabel("\ud83e\udde8 Donjon").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("jeu_calcule").setLabel("\u{1F9EE} Calcul").setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId("menu_hasard").setLabel("🎲 Hasard").setStyle(ButtonStyle.Success)
-    );
-    const row3 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F4B8} Jeux d'argent").setStyle(ButtonStyle.Danger),
-      new ButtonBuilder().setCustomId("jeu_apocalipse_zombi").setLabel("\ud83e\udddf\u200d\u2642\ufe0f Apocalypse Zombie").setStyle(ButtonStyle.Danger),
-      new ButtonBuilder().setCustomId("jeu_horoscope").setLabel("🔮 Horoscope").setStyle(ButtonStyle.Secondary),
-    );
-    const row4 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
-    );
-
-    return interaction.update({ embeds: [embed], components: [row1, row2, row3, row4] });
-  }
 
   // --------------------------
   // --------------------------
