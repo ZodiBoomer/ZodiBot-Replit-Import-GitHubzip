@@ -4743,6 +4743,9 @@ function serializeModalForUi(modal) {
 
 function isModalTriggerCustomId(customId) {
   if (!customId) return false;
+  // Ces boutons ouvrent des modals Discord : ne surtout pas deferUpdate avant showModal.
+  if (customId === "dice_configure") return true;
+  if (customId === "coin_configure") return true;
   if (customId === "chatgpt_ask") return true;
   if (customId === "menu_zodi_chat") return true;
   if (customId === "menu_chatgpt") return true;
