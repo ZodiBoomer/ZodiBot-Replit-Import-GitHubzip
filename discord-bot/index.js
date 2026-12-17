@@ -7087,6 +7087,21 @@ zodiClient.on("messageCreate", async msg => {
 // ==========================
 // INTERACTIONS
 // ==========================
+// Historique de navigation par message : les boutons Retour reviennent à l'écran précédent.
+const zodiNavigationHistory = new Map();
+function getNavigationScreenKey(embeds, components) {
+  const title = embeds?.[0]?.title || embeds?.[0]?.data?.title || "";
+  const ids = [];
+  for (const row of components || []) {
+    const rowData = typeof row?.toJSON === "function" ? row.toJSON() : row;
+    for (const component of rowData?.components || []) {
+      if (component?.custom_id) ids.push(component.custom_id);
+      else if (component?.customId) ids.push(component.customId);
+    }
+  }
+  return title + "::" + ids.sort().join("|");
+}
+
 async function handleZodiComponentInteraction(interaction) {
   if (interaction.type !== InteractionType.MessageComponent) return;
   const userId = interaction.user.id;
@@ -7139,6 +7154,22 @@ async function handleZodiComponentInteraction(interaction) {
   if (typeof interaction.update === "function") {
     const originalUpdate = interaction.update.bind(interaction);
     interaction.update = async (options) => {
+      // Ne mémoriser que les changements d'écran, pas les actions qui actualisent le même écran.
+      const messageId = interaction.message?.id;
+      if (messageId && options && (options.embeds || options.components)) {
+        const previousEmbeds = interaction.message.embeds || [];
+        const previousComponents = interaction.message.components || [];
+        const nextEmbeds = options.embeds || previousEmbeds;
+        const nextComponents = options.components || previousComponents;
+        const previousKey = getNavigationScreenKey(previousEmbeds, previousComponents);
+        const nextKey = getNavigationScreenKey(nextEmbeds, nextComponents);
+        if (previousKey && nextKey && previousKey !== nextKey) {
+          const history = zodiNavigationHistory.get(messageId) || [];
+          history.push({ embeds: previousEmbeds, components: previousComponents });
+          if (history.length > 25) history.shift();
+          zodiNavigationHistory.set(messageId, history);
+        }
+      }
       if (interaction.deferred || interaction.replied) {
         if (interaction.message && typeof interaction.message.edit === "function") {
           return interaction.message.edit(options);
@@ -7168,6 +7199,21 @@ async function handleZodiComponentInteraction(interaction) {
       if (!(userId === ADMIN_ONLY_USER_ID && isAdminScreen)) {
         return interaction.reply({ content: "\u274C Seul l'utilisateur de la commande peut utiliser ces boutons.", ephemeral: true });
       }
+    }
+  }
+
+  // Tous les boutons nommés Retour utilisent le même historique : un seul écran en arrière.
+  const clickedButton = (interaction.message?.components || [])
+    .flatMap(row => row.components || [])
+    .find(component => component.customId === customId || component.custom_id === customId);
+  const clickedButtonLabel = clickedButton?.label || clickedButton?.data?.label || "";
+  if (/retour/i.test(clickedButtonLabel) && interaction.message?.id) {
+    const history = zodiNavigationHistory.get(interaction.message.id) || [];
+    if (history.length) {
+      const previousScreen = history.pop();
+      if (!history.length) zodiNavigationHistory.delete(interaction.message.id);
+      else zodiNavigationHistory.set(interaction.message.id, history);
+      return interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
     }
   }
 
