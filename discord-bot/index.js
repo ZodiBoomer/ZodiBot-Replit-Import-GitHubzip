@@ -7137,31 +7137,60 @@ async function handleZodiComponentInteraction(interaction) {
     return interaction.showModal(modal);
   }
 
-  // Handle Retour immediately, before any other menu/game route can consume it.
-  if (customId === "back_main" || customId === "jeu_back") {
-    const title = interaction.message?.embeds?.[0]?.title || "";
-    const adminRelated = title.includes("Menu Admin") || title.includes("Give Objet") || title.includes("Suivi") || title.includes("Pouvoirs du bot") || title.includes("Statut du bot") || title.includes("Classement global") || title.includes("Prison") || title.includes("Réglage dette") || title.includes("Cybersécurité");
-    if (adminRelated && interaction.user.id !== ADMIN_ONLY_USER_ID) {
-      return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true }).catch(() => {});
-    }
-    const mainMenu = buildMainMenuView();
-    try {
-      return await interaction.update({ embeds: [mainMenu.embed], components: mainMenu.components });
-    } catch (updateError) {
+  // Tous les boutons portant le libellé Retour reviennent d'un seul écran.
+  // Cette route est prioritaire sur les anciens customId qui forçaient le menu principal.
+  const returnButton = (interaction.message?.components || [])
+    .flatMap(row => row.components || [])
+    .find(component => (component.customId || component.custom_id) === customId);
+  const returnLabel = returnButton?.label || returnButton?.data?.label || "";
+  if (/retour/i.test(returnLabel) && interaction.message?.id) {
+    const history = zodiNavigationHistory.get(interaction.message.id) || [];
+    if (history.length) {
+      const previousScreen = history.pop();
+      if (!history.length) zodiNavigationHistory.delete(interaction.message.id);
+      else zodiNavigationHistory.set(interaction.message.id, history);
+      suppressNavigationHistoryPush = true;
       try {
-        if (interaction.message) {
-          await interaction.message.edit({ embeds: [mainMenu.embed], components: mainMenu.components });
-          if (!interaction.replied && !interaction.deferred) {
-            await interaction.reply({ content: "✅ Retour au menu principal.", ephemeral: true }).catch(() => {});
-          }
-          return;
-        }
-      } catch (editError) {}
-      if (!interaction.replied && !interaction.deferred) {
-        return interaction.reply({ content: "❌ Impossible de revenir au menu principal. Réessaie.", ephemeral: true }).catch(() => {});
+        return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
+      } finally {
+        suppressNavigationHistoryPush = false;
       }
-      return;
     }
+
+    // Secours si l'historique n'existe pas (bot redémarré ou ancien message).
+    const currentTitle = interaction.message?.embeds?.[0]?.title || "";
+    let fallbackView = null;
+    if (customId === "back_admin") {
+      if (userId !== ADMIN_ONLY_USER_ID) return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true });
+      fallbackView = buildAdminMenuView();
+    } else if (customId === "hasard_back" || customId === "dice_back_hasard" || customId === "coin_back_hasard") {
+      fallbackView = {
+        embed: new EmbedBuilder().setTitle("🎲 Jeux de hasard").setDescription("Choisis un jeu de hasard.").setColor(0x5865f2),
+        components: [
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
+          ),
+          new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary), buildRefreshButton())
+        ]
+      };
+    } else if (customId === "menu_jeux" || customId === "jeu_back" || customId === "back_main") {
+      fallbackView = buildMainMenuView();
+    } else if (currentTitle.includes("Jeux de hasard")) {
+      fallbackView = {
+        embed: new EmbedBuilder().setTitle("🎲 Jeux de hasard").setDescription("Choisis un jeu de hasard.").setColor(0x5865f2),
+        components: [
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
+          ),
+          new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary), buildRefreshButton())
+        ]
+      };
+    } else {
+      fallbackView = buildMainMenuView();
+    }
+    return interaction.update({ embeds: [fallbackView.embed], components: fallbackView.components });
   }
 
   if (customId === "ui_presence_prev" || customId === "ui_presence_next") {
