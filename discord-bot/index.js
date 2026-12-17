@@ -4188,7 +4188,7 @@ function buildMainMenuView() {
     .setDescription("\u{1F3AE} Jeux");
 
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F3AE} Jeux").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("main_open_games").setLabel("\u{1F3AE} Jeux").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("admin_entry").setLabel("\u{1F512} Admin").setStyle(ButtonStyle.Danger)
   );
   const row2 = new ActionRowBuilder().addComponents(
@@ -8473,7 +8473,8 @@ async function handleZodiComponentInteraction(interaction) {
   // --------------------------
   // MENU JEUX
   // --------------------------
-  if (interaction.customId === "menu_jeux") {
+  // Bouton dédié du menu principal : distinct des boutons Retour menu_jeux utilisés ailleurs.
+  if (interaction.customId === "menu_jeux" || interaction.customId === "main_open_games") {
     if (isInPrison(userId)) {
       const blocked = buildPrisonBlockedView(userId);
       return interaction.update({ embeds: [blocked.embed], components: blocked.components });
