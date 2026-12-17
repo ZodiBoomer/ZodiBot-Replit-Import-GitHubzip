@@ -7111,6 +7111,32 @@ async function handleZodiComponentInteraction(interaction) {
   if (interaction.type !== InteractionType.MessageComponent) return;
   const userId = interaction.user.id;
   const customId = typeof interaction.customId === "string" ? interaction.customId : "";
+
+  // Open the dice/coin settings modal immediately on the button interaction.
+  // Discord requires showModal to be the first interaction response; keep this
+  // route ahead of generic defers, menu routing, navigation and refresh handlers.
+  if (customId === "dice_configure" || customId === "coin_configure") {
+    const saved = diceGameSettings.get(userId) || {
+      dice: { faces: 6, count: 1, rounds: 1 },
+      coin: { count: 1, rounds: 1 }
+    };
+    if (customId === "dice_configure") {
+      const settings = saved.dice || { faces: 6, count: 1, rounds: 1 };
+      const modal = new ModalBuilder().setCustomId("dice_settings_modal").setTitle("Paramètres des dés");
+      const facesInput = new TextInputBuilder().setCustomId("dice_faces_value").setLabel("Faces par dé (2 à 1000)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.faces)).setMaxLength(4);
+      const countInput = new TextInputBuilder().setCustomId("dice_count_value").setLabel("Nombre de dés par lancer (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.count)).setMaxLength(3);
+      const roundsInput = new TextInputBuilder().setCustomId("dice_rounds_value").setLabel("Nombre de lancers (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.rounds)).setMaxLength(3);
+      modal.addComponents(new ActionRowBuilder().addComponents(facesInput), new ActionRowBuilder().addComponents(countInput), new ActionRowBuilder().addComponents(roundsInput));
+      return interaction.showModal(modal);
+    }
+    const settings = saved.coin || { count: 1, rounds: 1 };
+    const modal = new ModalBuilder().setCustomId("coin_settings_modal").setTitle("Paramètres pile ou face");
+    const countInput = new TextInputBuilder().setCustomId("coin_count_value").setLabel("Nombre de pièces par lancer (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.count)).setMaxLength(3);
+    const roundsInput = new TextInputBuilder().setCustomId("coin_rounds_value").setLabel("Nombre de lancers (1 à 100)").setStyle(TextInputStyle.Short).setRequired(true).setValue(String(settings.rounds)).setMaxLength(3);
+    modal.addComponents(new ActionRowBuilder().addComponents(countInput), new ActionRowBuilder().addComponents(roundsInput));
+    return interaction.showModal(modal);
+  }
+
   // Handle Retour immediately, before any other menu/game route can consume it.
   if (customId === "back_main" || customId === "jeu_back") {
     const title = interaction.message?.embeds?.[0]?.title || "";
