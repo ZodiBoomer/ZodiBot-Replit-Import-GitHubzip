@@ -8306,15 +8306,17 @@ async function handleZodiComponentInteraction(interaction) {
 
   if (interaction.customId === "game_dice" ||
       interaction.customId.startsWith("dice_faces_") ||
+      interaction.customId === "dice_faces_select" ||
       interaction.customId.startsWith("dice_count_") ||
+      interaction.customId === "dice_count_select" ||
       interaction.customId === "dice_roll") {
     const savedSettings = diceGameSettings.get(userId) || { dice: { faces: 6, count: 1 }, coin: { count: 1 } };
     const settings = savedSettings.dice || (savedSettings.dice = { faces: 6, count: 1 });
-    if (interaction.customId.startsWith("dice_faces_")) {
-      const faces = Number(interaction.customId.slice("dice_faces_".length));
+    if (interaction.customId.startsWith("dice_faces_") || interaction.customId === "dice_faces_select") {
+      const faces = Number(interaction.customId === "dice_faces_select" ? interaction.values?.[0] : interaction.customId.slice("dice_faces_".length));
       if ([2, 4, 6, 8, 10, 12, 20, 100].includes(faces)) settings.faces = faces;
-    } else if (interaction.customId.startsWith("dice_count_")) {
-      const count = Number(interaction.customId.slice("dice_count_".length));
+    } else if (interaction.customId.startsWith("dice_count_") || interaction.customId === "dice_count_select") {
+      const count = Number(interaction.customId === "dice_count_select" ? interaction.values?.[0] : interaction.customId.slice("dice_count_".length));
       if ([1, 2, 3, 5, 10].includes(count)) settings.count = count;
     }
     savedSettings.dice = settings;
