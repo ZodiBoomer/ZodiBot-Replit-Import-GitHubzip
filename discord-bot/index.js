@@ -8522,19 +8522,15 @@ async function handleZodiComponentInteraction(interaction) {
       .setTitle("🎲 Jeux de hasard")
       .setDescription("Choisis un jeu de hasard.")
       .setColor(0x5865f2);
-    // Hasard : séparer les boutons de jeu pour éviter que le libellé long
-    // « Pile ou face » étire la rangée et déforme visuellement les composants.
-    const rowDice = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary)
-    );
-    const rowCoin = new ActionRowBuilder().addComponents(
+    const rowGames = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
     );
     const rowBottom = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
       buildRefreshButton()
     );
-    return interaction.update({ embeds: [embed], components: [rowDice, rowCoin, rowBottom] });
+    return interaction.update({ embeds: [embed], components: [rowGames, rowBottom] });
   }
 
   if (interaction.customId === "dice_configure") {
