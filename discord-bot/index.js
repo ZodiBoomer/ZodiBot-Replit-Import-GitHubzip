@@ -2371,7 +2371,7 @@ function buildMinecraftView(userId) {
       { name: "🗡️ Armes", value: weaponText, inline: false },
       { name: "🪵 Ressources", value: `Bois ${mc.wood} | Planches ${mc.planks} | Bâtons ${mc.sticks}`, inline: false },
       { name: "⛏️ Minerais", value: `Pierre ${mc.stone} | Charbon ${mc.coal} | Fer ${mc.ironOre} | Or ${mc.goldOre || 0} | Diamants ${mc.diamonds} | Obsidienne ${mc.obsidian} | Silex ${mc.flint || 0}`, inline: false },
-      { name: "🔥 Ressources du Nether", value: `Quartz ${mc.netherQuartz || 0} | Glowstone ${mc.glowstoneDust || 0} | Or du Nether ${mc.netherGoldOre || 0} | Pierre noire ${mc.blackstone || 0} | Sable des âmes ${mc.soulSand || 0} | Verrues ${mc.netherWart || 0}\\nCrème magma ${mc.magmaCream || 0} | Larmes Ghast ${mc.ghastTears || 0} | Obsidienne pleureuse ${mc.cryingObsidian || 0} | Potions feu ${mc.fireResistancePotions || 0}\\nDébris antiques ${mc.ancientDebris || 0} | Fragments ${mc.netheriteScrap || 0} | Lingots ${mc.netheriteIngot || 0} | Modèles ${mc.netheriteUpgradeTemplates || 0}`, inline: false },
+      { name: "🔥 Ressources du Nether", value: `Quartz ${mc.netherQuartz || 0} | Glowstone ${mc.glowstoneDust || 0} | Or du Nether ${mc.netherGoldOre || 0} | Pierre noire ${mc.blackstone || 0} | Sable des âmes ${mc.soulSand || 0} | Verrues ${mc.netherWart || 0}\nCrème magma ${mc.magmaCream || 0} | Larmes Ghast ${mc.ghastTears || 0} | Obsidienne pleureuse ${mc.cryingObsidian || 0} | Potions feu ${mc.fireResistancePotions || 0}\nDébris antiques ${mc.ancientDebris || 0} | Fragments ${mc.netheriteScrap || 0} | Lingots ${mc.netheriteIngot || 0} | Modèles ${mc.netheriteUpgradeTemplates || 0}`, inline: false },
       { name: "🍖 Viandes", value: `Crues bœuf ${mc.rawBeef} | mouton ${mc.rawMutton} | porc ${mc.rawPork} | poulet ${mc.rawChicken}\nCuites bœuf ${mc.cookedBeef} | mouton ${mc.cookedMutton} | porc ${mc.cookedPork} | poulet ${mc.cookedChicken}`, inline: false },
       { name: "🌾 Plantation", value: `Planté: blé ${mc.plantedWheat} | patate ${mc.plantedPotatoes} | citrouille ${mc.plantedPumpkins}\ncarotte ${mc.plantedCarrots} | betterave ${mc.plantedBeetroots}\nRécolte: ${harvestWait}`, inline: false },
       { name: "⏳ Cooldowns", value: `Explorer: ${formatCd(st.exploreWaitMs)}\nStructure: ${formatCd(st.structureWaitMs)}\nGrotte: ${formatCd(st.caveSearchWaitMs)}\nContinuer grotte: ${formatCd(st.caveContinueWaitMs)}\nSortie grotte: ${formatCd(st.caveExitWaitMs)}\nMinage: ${formatCd(st.caveMineWaitMs)}\nChanger de biome/monde: ${formatCd(st.biomeWaitMs)}\nPlantation: ${formatCd(st.plantWaitMs)}`, inline: false },
@@ -8589,7 +8589,7 @@ async function handleZodiComponentInteraction(interaction) {
       );
     if (results) {
       const resultLines = results.map((round, i) => `**Lancer ${i + 1}** : ${round.map((n, j) => `Dé ${j + 1} = ${n}`).join(" · ")} | Total : **${round.reduce((a, b) => a + b, 0)}**`);
-      embed.addFields({ name: "Résultats", value: resultLines.join("\\n").slice(0, 1024), inline: false });
+      embed.addFields({ name: "Résultats", value: resultLines.join("\n").slice(0, 1024), inline: false });
       embed.addFields({ name: "Total de tous les lancers", value: `**${results.flat().reduce((a, b) => a + b, 0)}**`, inline: true });
     }
     const rowConfig = new ActionRowBuilder().addComponents(
@@ -8663,7 +8663,7 @@ async function handleZodiComponentInteraction(interaction) {
       const totalPiles = results.flat().filter(result => result === "Pile").length;
       const totalFaces = results.flat().length - totalPiles;
       embed.addFields(
-        { name: "Résultats", value: resultLines.join("\\n").slice(0, 1024), inline: false },
+        { name: "Résultats", value: resultLines.join("\n").slice(0, 1024), inline: false },
         { name: "Total de toutes les pièces", value: `Pile : **${totalPiles}** | Face : **${totalFaces}**`, inline: true }
       );
     }
