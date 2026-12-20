@@ -9,5 +9,5 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Donnees de memoire/runtime locales a Replit (ne jamais synchroniser)
+# Données de mémoire/runtime locales (ne jamais synchroniser)
 /data.json
