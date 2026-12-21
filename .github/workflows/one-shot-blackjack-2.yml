@@ -1,0 +1,47 @@
+name: one-shot-blackjack-2
+on:
+  push:
+    paths:
+      - .github/workflows/one-shot-blackjack-2.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Appliquer le correctif
+        run: |
+          set -euo pipefail
+          get() {
+            curl -fsSL -m 60 "$1" -o /tmp/page.html
+            local link
+            link=$(grep -oE 'https://tmpfiles.org/dl/[A-Za-z0-9._/-]+' /tmp/page.html | head -n 1)
+            test -n "$link"
+            curl -fsSL -m 180 "$link" -o "$2"
+          }
+          get "https://tmpfiles.org/w4Ank2VYjMlP/index.js" /tmp/index.js
+          get "https://tmpfiles.org/wOAHkpV0j46n/index.js" /tmp/features_index.js
+          get "https://tmpfiles.org/w3AjkYVljDZM/logic.js" /tmp/features_logic.js
+          get "https://tmpfiles.org/wSAUkSVsjjcD/features-module.test.js" /tmp/features_test.js
+          echo "5be7977752436912bf7480d34e4471e786194c57da7b4c323ddd27bff6926b16  /tmp/index.js" | sha256sum -c -
+          echo "33232b757ae8e7b39b7088697c4edcd596f06c137f54c853b20fd484d59f596e  /tmp/features_index.js" | sha256sum -c -
+          echo "2b6b813610c8c7c5dabb13595b2be1f210530ec14e980d605b732bf6f6b0c09a  /tmp/features_logic.js" | sha256sum -c -
+          echo "0ec63cbd9e5b047ad3da53bf31a6938880f52aa64c090015765e7ef777c1f27b  /tmp/features_test.js" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B feat/blackjack-multijoueur HEAD~1
+          cp /tmp/index.js discord-bot/index.js
+          cp /tmp/features_index.js discord-bot/features/index.js
+          cp /tmp/features_logic.js discord-bot/features/logic.js
+          cp /tmp/features_test.js tests/features-module.test.js
+          node --check discord-bot/index.js
+          node --check discord-bot/features/index.js
+          node --check discord-bot/features/logic.js
+          node --check tests/features-module.test.js
+          git add discord-bot/index.js discord-bot/features/index.js discord-bot/features/logic.js tests/features-module.test.js
+          git commit -m "feat(discord): nouveau blackjack solo et multijoueur"
+          git push --force origin feat/blackjack-multijoueur
