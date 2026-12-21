@@ -7260,51 +7260,6 @@ zodiClient.on("messageCreate", async msg => {
 // ==========================
 // INTERACTIONS
 // ==========================
-// Historique universel par message : chaque changement d'écran est empilé,
-// puis tous les boutons Retour dépilent exactement une vue. L'historique est
-// sauvegardé pour survivre aux redémarrages et aux redéploiements du bot.
-const ZODI_NAVIGATION_HISTORY_FILE = path.join(__dirname, "navigation_history.json");
-const ZODI_NAVIGATION_HISTORY_MAX_MESSAGES = 250;
-const ZODI_NAVIGATION_HISTORY_MAX_SCREENS = 25;
-const zodiNavigationHistory = new Map();
-let suppressNavigationHistoryPush = false;
-
-function loadZodiNavigationHistory() {
-  try {
-    if (!fs.existsSync(ZODI_NAVIGATION_HISTORY_FILE)) return;
-    const parsed = JSON.parse(fs.readFileSync(ZODI_NAVIGATION_HISTORY_FILE, "utf8"));
-    for (const [messageId, history] of Object.entries(parsed || {})) {
-      if (Array.isArray(history) && history.length) {
-        zodiNavigationHistory.set(messageId, history.slice(-ZODI_NAVIGATION_HISTORY_MAX_SCREENS));
-      }
-    }
-  } catch (error) {
-    console.error("Chargement historique navigation impossible:", error?.message || error);
-  }
-}
-
-function saveZodiNavigationHistory() {
-  try {
-    const entries = Array.from(zodiNavigationHistory.entries()).slice(-ZODI_NAVIGATION_HISTORY_MAX_MESSAGES);
-    fs.writeFileSync(ZODI_NAVIGATION_HISTORY_FILE, JSON.stringify(Object.fromEntries(entries)), "utf8");
-  } catch (error) {
-    console.error("Sauvegarde historique navigation impossible:", error?.message || error);
-  }
-}
-
-loadZodiNavigationHistory();
-function getNavigationScreenKey(embeds, components) {
-  const title = embeds?.[0]?.title || embeds?.[0]?.data?.title || "";
-  const ids = [];
-  for (const row of components || []) {
-    const rowData = typeof row?.toJSON === "function" ? row.toJSON() : row;
-    for (const component of rowData?.components || []) {
-      if (component?.custom_id) ids.push(component.custom_id);
-      else if (component?.customId) ids.push(component.customId);
-    }
-  }
-  return title + "::" + ids.sort().join("|");
-}
 
 // ==========================
 // NOUVEAUTES (module features)
@@ -7416,65 +7371,9 @@ async function handleZodiComponentInteraction(interaction) {
     return interaction.showModal(modal);
   }
 
-  // Tous les boutons portant le libellé Retour reviennent d'un seul écran.
-  // Cette route est prioritaire sur les anciens customId qui forçaient le menu principal.
-  const returnButton = (interaction.message?.components || [])
-    .flatMap(row => row.components || [])
-    .find(component => (component.customId || component.custom_id) === customId);
-  const returnLabel = returnButton?.label || returnButton?.data?.label || "";
-  const returnIds = new Set(["back_main", "jeu_back", "back_admin", "hasard_back", "dice_back_hasard", "coin_back_hasard", "reset_game_back"]);
-  // menu_jeux ouvre le menu Jeux depuis le menu principal et sert aussi de Retour dans les sous-écrans.
-  // Ne l'intercepter comme Retour que hors menu principal.
-  const currentMenuTitle = interaction.message?.embeds?.[0]?.title || "";
-  const isMenuJeuxBack = customId === "menu_jeux" && !/Menu Principal/i.test(currentMenuTitle);
-  if ((/retour/i.test(returnLabel) || returnIds.has(customId) || isMenuJeuxBack) && interaction.message) {
-    const messageId = interaction.message.id;
-    const history = messageId ? (zodiNavigationHistory.get(messageId) || []) : [];
-    if (history.length) {
-      const previousScreen = history.pop();
-      if (!history.length) zodiNavigationHistory.delete(messageId);
-      else zodiNavigationHistory.set(messageId, history);
-      saveZodiNavigationHistory();
-      suppressNavigationHistoryPush = true;
-      try {
-        return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
-      } finally {
-        suppressNavigationHistoryPush = false;
-      }
-    }
-
-    // Navigation de secours par écran : fonctionne aussi pour les messages existants
-    // et lorsque l'historique en mémoire a été perdu au redémarrage du bot.
-    const currentTitle = interaction.message.embeds?.[0]?.title || "";
-    const visibleIds = (interaction.message.components || [])
-      .flatMap(row => row.components || [])
-      .map(component => component.customId || component.custom_id || "");
-    let fallbackView;
-    if (customId === "back_admin" || currentTitle.includes("Menu Admin")) {
-      if (userId !== ADMIN_ONLY_USER_ID) return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true });
-      fallbackView = buildAdminMenuView();
-    } else if (/Jeux de hasard — (Dés|Pile ou face)/i.test(currentTitle) ||
-        visibleIds.includes("dice_configure") || visibleIds.includes("coin_configure") ||
-        ["dice_back_hasard", "coin_back_hasard"].includes(customId)) {
-      fallbackView = {
-        embed: new EmbedBuilder().setTitle("🎲 Jeux de hasard").setDescription("Choisis un jeu de hasard.").setColor(0x5865f2),
-        components: [
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId("game_dice").setLabel("🎲 Dés").setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
-          ),
-          new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary), buildRefreshButton())
-        ]
-      };
-    } else if (currentTitle.includes("Jeux de hasard") || customId === "hasard_back") {
-      fallbackView = buildMainMenuView();
-    } else if (customId === "menu_jeux" || customId === "jeu_back" || customId === "back_main" || currentTitle.includes("Jeux")) {
-      fallbackView = buildMainMenuView();
-    } else {
-      fallbackView = buildMainMenuView();
-    }
-    return interaction.update({ embeds: [fallbackView.embed], components: fallbackView.components });
-  }
+  // Les boutons Retour ne sont plus interceptes ici : chacun a sa route dediee
+  // (jeu_back/back_main plus bas, menu_jeux, menu_jeux_argent, jeu_memocoin, mc_menu_*, ...)
+  // pour toujours revenir au menu parent et jamais a un etat de jeu intermediaire.
 
   if (customId === "ui_presence_prev" || customId === "ui_presence_next") {
     if (interaction.user.id !== ADMIN_ONLY_USER_ID) {
@@ -7524,23 +7423,6 @@ async function handleZodiComponentInteraction(interaction) {
   if (typeof interaction.update === "function") {
     const originalUpdate = interaction.update.bind(interaction);
     interaction.update = async (options) => {
-      // Ne mémoriser que les changements d'écran, pas les actions qui actualisent le même écran.
-      const messageId = interaction.message?.id;
-      if (messageId && options && (options.embeds || options.components)) {
-        const previousEmbeds = interaction.message.embeds || [];
-        const previousComponents = interaction.message.components || [];
-        const nextEmbeds = options.embeds || previousEmbeds;
-        const nextComponents = options.components || previousComponents;
-        const previousKey = getNavigationScreenKey(previousEmbeds, previousComponents);
-        const nextKey = getNavigationScreenKey(nextEmbeds, nextComponents);
-        if (!suppressNavigationHistoryPush && previousKey && nextKey && previousKey !== nextKey) {
-          const history = zodiNavigationHistory.get(messageId) || [];
-          history.push({ embeds: previousEmbeds, components: previousComponents });
-          if (history.length > ZODI_NAVIGATION_HISTORY_MAX_SCREENS) history.shift();
-          zodiNavigationHistory.set(messageId, history);
-          saveZodiNavigationHistory();
-        }
-      }
       if (interaction.deferred || interaction.replied) {
         if (interaction.message && typeof interaction.message.edit === "function") {
           return interaction.message.edit(options);
@@ -7575,29 +7457,6 @@ async function handleZodiComponentInteraction(interaction) {
         return interaction.reply({ content: "\u274C Seul l'utilisateur de la commande peut utiliser ces boutons.", ephemeral: true });
       }
     }
-  }
-
-  // Tous les boutons nommés Retour utilisent le même historique : un seul écran en arrière.
-  const clickedButton = (interaction.message?.components || [])
-    .flatMap(row => row.components || [])
-    .find(component => component.customId === customId || component.custom_id === customId);
-  const clickedButtonLabel = clickedButton?.label || clickedButton?.data?.label || "";
-  if (/retour/i.test(clickedButtonLabel) && interaction.message?.id) {
-    const history = zodiNavigationHistory.get(interaction.message.id) || [];
-    if (history.length) {
-      const previousScreen = history.pop();
-      if (!history.length) zodiNavigationHistory.delete(interaction.message.id);
-      else zodiNavigationHistory.set(interaction.message.id, history);
-      // Ne pas ré-enregistrer l'écran quitté pendant la restauration du précédent.
-      suppressNavigationHistoryPush = true;
-      try {
-        return await interaction.update({ embeds: previousScreen.embeds, components: previousScreen.components });
-      } finally {
-        suppressNavigationHistoryPush = false;
-      }
-    }
-    // Ne jamais laisser un ancien handler Retour envoyer l'utilisateur au menu principal.
-    return interaction.followUp({ content: "↩️ Aucun écran précédent enregistré pour ce message. Reste sur cet écran et réouvre le menu depuis son bouton dédié.", ephemeral: true });
   }
 
   // Modals Minecraft (quantité) désactivées pour éviter les fenêtres supplémentaires.
@@ -7952,7 +7811,17 @@ async function handleZodiComponentInteraction(interaction) {
   // --------------------------
   // MENU JEUX
   // --------------------------
-  // Bouton dédié du menu principal : distinct des boutons Retour menu_jeux utilisés ailleurs.
+  // Retour depuis le menu Jeux (ou un ecran bloque) : toujours le menu principal.
+  if (interaction.customId === "jeu_back" || interaction.customId === "back_main") {
+    const title = interaction.message?.embeds?.[0]?.title || "";
+    const adminRelated = title.includes("Menu Admin") || title.includes("Give Objet") || title.includes("Suivi") || title.includes("Pouvoirs du bot") || title.includes("Statut du bot") || title.includes("Classement global") || title.includes("Prison") || title.includes("Réglage dette") || title.includes("Cybersécurité");
+    if (adminRelated && userId !== ADMIN_ONLY_USER_ID) {
+      return interaction.reply({ content: "❌ Accès réservé (admin unique).", ephemeral: true });
+    }
+    const mainMenuView = buildMainMenuView();
+    return interaction.update({ embeds: [mainMenuView.embed], components: mainMenuView.components });
+  }
+  // Bouton du menu principal et boutons Retour des sous-jeux : toujours le menu Jeux.
   if (interaction.customId === "menu_jeux" || interaction.customId === "main_open_games") {
     const view = buildJeuxMenuView(userId);
     return interaction.update({ embeds: [view.embed], components: view.components });
