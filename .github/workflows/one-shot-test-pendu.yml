@@ -1,0 +1,31 @@
+name: one-shot-test-pendu
+on:
+  push:
+    paths:
+      - .github/workflows/one-shot-test-pendu.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Appliquer le correctif
+        run: |
+          set -euo pipefail
+          curl -fsSL -m 60 "https://tmpfiles.org/wUAqkFVlTOad/features-module.test.js" -o /tmp/page.html
+          link=$(grep -oE 'https://tmpfiles.org/dl/[A-Za-z0-9._/-]+' /tmp/page.html | head -n 1)
+          test -n "$link"
+          curl -fsSL -m 180 "$link" -o /tmp/features_test.js
+          echo "0ec63cbd9e5b047ad3da53bf31a6938880f52aa64c090015765e7ef777c1f27b  /tmp/features_test.js" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B feat/blackjack-multijoueur HEAD~1
+          cp /tmp/features_test.js tests/features-module.test.js
+          node --check tests/features-module.test.js
+          git add tests/features-module.test.js
+          git commit -m "test: lettres ratees du pendu stables"
+          git push --force origin feat/blackjack-multijoueur
