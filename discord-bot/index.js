@@ -855,9 +855,6 @@ function buildBlackjackMultiplayerView(table, notice = "") {
       new ButtonBuilder().setCustomId("bjmp_stand").setLabel("✋ Rester").setStyle(ButtonStyle.Primary).setDisabled(!current || current.status !== "playing")
     ));
   }
-  if (table.phase !== "done") rows.push(new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("bjmp_refresh").setLabel("🔄 Actualiser").setStyle(ButtonStyle.Secondary)
-  ));
   return { embed, components: rows };
 }
 
@@ -2555,8 +2552,7 @@ function buildMinecraftView(userId) {
     new ButtonBuilder().setCustomId("mc_menu_food").setLabel("🍽️ Manger").setStyle(ButtonStyle.Primary).setDisabled(!st.canEat)
   );
   const navRow = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   const components = [row1, row2];
   if (mc.world === "nether") components.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("mc_menu_nether").setLabel("🔥 Actions du Nether").setStyle(ButtonStyle.Danger)));
@@ -2783,8 +2779,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
       new ButtonBuilder().setCustomId("mc_world_overworld").setLabel("🌍 Overworld").setStyle(ButtonStyle.Secondary).setDisabled(!st.canChangeWorld),
       new ButtonBuilder().setCustomId("mc_world_nether").setLabel("🔥 Nether").setStyle(ButtonStyle.Danger).setDisabled(!st.canChangeWorld || !mc.hasNetherPortal),
       new ButtonBuilder().setCustomId("mc_world_end").setLabel("✨ End").setStyle(ButtonStyle.Danger).setDisabled(!st.canChangeWorld || !mc.hasEndPortal),
-      new ButtonBuilder().setCustomId("mc_menu_biome").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("mc_menu_biome").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     )];
     skipDefaultNav = true;
   } else if (menuId === "farm") {
@@ -2805,8 +2800,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_trade_sell").setLabel("💱 Vendre").setStyle(ButtonStyle.Primary).setDisabled(!st.canVillageSell),
       new ButtonBuilder().setCustomId("mc_trade_buy").setLabel("🛒 Acheter").setStyle(ButtonStyle.Primary).setDisabled(!st.canVillageBuy),
-      new ButtonBuilder().setCustomId("mc_menu_explore").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("mc_menu_explore").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     )];
     skipDefaultNav = true;
   } else if (menuId === "build") {
@@ -2817,8 +2811,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
     rows = [new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("mc_mob_attack").setLabel("⚔️ Attaquer").setStyle(ButtonStyle.Danger).setDisabled(!st.inEncounter),
       new ButtonBuilder().setCustomId("mc_mob_flee").setLabel("🏃 Fuite").setStyle(ButtonStyle.Secondary).setDisabled(!st.inEncounter),
-      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     )];
     skipDefaultNav = true;
   } else if (menuId === "food") {
@@ -2874,8 +2867,7 @@ function buildMinecraftSubmenuView(userId, menuId) {
   }
   if (!skipDefaultNav) {
     rows.push(new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("jeu_minecraft").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     ));
   }
   return { embed, components: rows };
@@ -2944,8 +2936,7 @@ function buildPokemonView(userId) {
   const nav = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("pk_special").setLabel("✨ Attaque spéciale").setStyle(ButtonStyle.Danger).setDisabled(!hasBattle || (pk.specialCooldownUntil || 0) > Date.now()),
     new ButtonBuilder().setCustomId("pk_ball_menu").setLabel("🎯 Pokéballs").setStyle(ButtonStyle.Success).setDisabled(!hasBattle || totalBalls <= 0),
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, nav] };
 }
@@ -2976,8 +2967,7 @@ function buildPokemonBallMenuView(userId) {
     new ButtonBuilder().setCustomId("pk_throw_ball_master").setLabel("🟣 Masterball").setStyle(ButtonStyle.Danger).setDisabled(!hasBattle || (pk.masterballs || 0) <= 0)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_pokemon").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_pokemon").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2] };
 }
@@ -3071,8 +3061,7 @@ function buildDonjonView(userId) {
     new ButtonBuilder().setCustomId("dg_change_class").setLabel("🧭 Changer de classe").setStyle(ButtonStyle.Primary).setDisabled(!canChangeClass)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   const components = [];
@@ -3172,8 +3161,7 @@ function buildZombieView(userId) {
   const nav = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("zb_upgrade_base").setLabel("🏚️ Améliorer base").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("zb_scavenge").setLabel("📦 Fouiller").setStyle(ButtonStyle.Success).setDisabled(hasBattle),
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, nav] };
 }
@@ -3302,8 +3290,7 @@ function buildTravelingMerchantView(userId, options = {}) {
       new ButtonBuilder().setCustomId("merchant_closed").setLabel("⏰ Fermé").setStyle(ButtonStyle.Secondary).setDisabled(true)
     );
     const nav = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return { embed, components: [row, nav] };
   }
@@ -3337,8 +3324,7 @@ function buildTravelingMerchantView(userId, options = {}) {
   if (buttons.length > 0) rows.push(new ActionRowBuilder().addComponents(...buttons.slice(0, 3)));
   if (buttons.length > 3) rows.push(new ActionRowBuilder().addComponents(...buttons.slice(3, 5)));
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   rows.push(nav);
   return { embed, components: rows };
@@ -3382,8 +3368,7 @@ function buildMinecraftShopView(userId) {
     new ButtonBuilder().setCustomId("mc_shop_buy_blazerod").setLabel("🔥 Blaze x1").setStyle(ButtonStyle.Primary).setDisabled((mc.emeralds || 0) < 320)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, row2, nav] };
 }
@@ -3411,8 +3396,7 @@ function buildMemocoinShopView(userId) {
     new ButtonBuilder().setCustomId("mm_shop_buy_reset_steal").setLabel("⚡ Reset vol").setStyle(ButtonStyle.Primary).setDisabled(locked)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, nav] };
 }
@@ -3455,8 +3439,7 @@ function buildPokemonShopView(userId) {
     new ButtonBuilder().setCustomId("pk_shop_buy_masterball").setLabel("🟣 Masterball x1").setStyle(ButtonStyle.Danger).setDisabled((pk.pokedollars || 0) < 15000)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, row2, row3, nav] };
 }
@@ -3485,8 +3468,7 @@ function buildDonjonShopView(userId) {
     new ButtonBuilder().setCustomId("dg_shop_buy_revive").setLabel("💎 Pierre de résurrection x1").setStyle(ButtonStyle.Primary).setDisabled((dj.goldCoins || 0) < 90)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, nav] };
 }
@@ -3515,8 +3497,7 @@ function buildZombieShopView(userId) {
     new ButtonBuilder().setCustomId("zb_shop_buy_antidote").setLabel("🧴 Antidote x1").setStyle(ButtonStyle.Primary).setDisabled((zb.silverCoins || 0) < 340)
   );
   const nav = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row, nav] };
 }
@@ -4223,8 +4204,7 @@ function buildPoliceBlockedView(userId) {
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("police_reduce_wait").setLabel(`Payer ${POLICE_REDUCE_PRICE}$ (-1h)`).setStyle(ButtonStyle.Danger).setDisabled(!canReduce),
-    new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row] };
@@ -4250,8 +4230,7 @@ function buildPrisonBlockedView(userId) {
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("jeu_calcule").setLabel("🧮 Calcul").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId("jeu_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row] };
 }
@@ -4337,9 +4316,6 @@ function isPrisonRestrictedInteractionId(customId = "") {
     (isGameInteractionId(customId) && !isPrisonAllowedInteractionId(customId));
 }
 
-function buildRefreshButton() {
-  return new ButtonBuilder().setCustomId("refresh_page").setLabel("\u{1F504} Rafraîchir").setStyle(ButtonStyle.Secondary);
-}
 
 function buildMainMenuView() {
   const embed = new EmbedBuilder()
@@ -4355,8 +4331,7 @@ function buildMainMenuView() {
     new ButtonBuilder().setCustomId("feat_open_help").setLabel("❓ Aide").setStyle(ButtonStyle.Secondary)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("delete_embed").setLabel("\u{1F5D1}\u{FE0F} Supprimer").setStyle(ButtonStyle.Danger),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("delete_embed").setLabel("\u{1F5D1}\u{FE0F} Supprimer").setStyle(ButtonStyle.Danger)
   );
   return { embed, components: [row, rowFeatures, row2] };
 }
@@ -4372,8 +4347,7 @@ function buildZodiChatView() {
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("chatgpt_ask").setLabel("💬 Écrire à Zodi").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("back_main").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("back_main").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row] };
@@ -5116,7 +5090,6 @@ function buildAdminMenuView() {
   );
   const row4 = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("back_main").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton(),
   );
 
   return { embed, components: [row1, row2, row3, row4] };
@@ -5156,8 +5129,7 @@ function buildBotStatusView(statusText = null) {
   );
   const row2 = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("bot_status_offline").setLabel("⚫ Hors ligne").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("admin_bot_powers").setLabel("🔙 Retour").setStyle(ButtonStyle.Primary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("admin_bot_powers").setLabel("🔙 Retour").setStyle(ButtonStyle.Primary)
   );
   return { embed, components: [row1, row2] };
 }
@@ -5223,8 +5195,7 @@ function buildBotPowersView() {
     new ButtonBuilder().setCustomId("admin_purge_messages").setLabel("\u{1F9F9} Supprimer tous les messages").setStyle(ButtonStyle.Danger)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2] };
 }
@@ -5262,8 +5233,7 @@ function buildAdminPrisonView(targetId = null, statusText = null) {
     new ButtonBuilder().setCustomId("prison_release").setLabel("🟢 Libérer").setStyle(ButtonStyle.Success).setDisabled(!hasTarget || !inPrison)
   );
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2, row3] };
@@ -5288,8 +5258,7 @@ function buildAdminDebtView(statusText = null) {
     new ButtonBuilder().setCustomId("admin_debt_disable").setLabel("🔴 Désactiver les dettes").setStyle(ButtonStyle.Danger).setDisabled(!debtModeEnabled)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2] };
 }
@@ -5370,8 +5339,7 @@ function buildAdminCybersecurityView(targetId = null, statusText = null, guildId
     new ButtonBuilder().setCustomId("cyber_warning_off").setLabel("📢 Fin d'alerte").setStyle(ButtonStyle.Primary).setDisabled(isProcessing || !alertActive)
   );
   const row5 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("back_admin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2, row3, row4, row5] };
@@ -5408,7 +5376,6 @@ function buildAdminResetView(targetId = null, statusText = null) {
   );
   const row4 = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton(),
   );
 
   return { embed, components: [row1, row2, row3, row4] };
@@ -5435,8 +5402,7 @@ function buildAdminResetGamesView(targetId = null, statusText = null) {
     new ButtonBuilder().setCustomId("reset_game_all").setLabel("♻️ Tout réinitialiser (jeux)").setStyle(ButtonStyle.Danger).setDisabled(!hasTarget)
   );
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("reset_game_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("reset_game_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2, row3] };
@@ -5483,8 +5449,7 @@ function buildStealControlComponents(userId) {
     new ButtonBuilder().setCustomId("steal_cancel").setLabel("\u274C Annuler le vol").setStyle(ButtonStyle.Secondary).setDisabled(!canCancelSteal)
   );
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return [row1, row2, row3];
@@ -5956,8 +5921,7 @@ function buildBlackjackView(userId, footerText = null) {
       new ButtonBuilder().setCustomId("blackjack_surrender").setLabel("🏳️ Abandonner").setStyle(ButtonStyle.Danger).setDisabled(!canSurrender)
     );
     const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return { embed, components: [row1, row2] };
   }
@@ -6005,8 +5969,7 @@ function buildBlackjackView(userId, footerText = null) {
     }
     const controls = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("blackjack_cashout").setLabel("💰 Encaisser et quitter").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return { embed, components: [...betRows, controls] };
   }
@@ -6052,8 +6015,7 @@ function buildBlackjackView(userId, footerText = null) {
       .setStyle(ButtonStyle.Success)
       .setDisabled(!canStartSession),
     new ButtonBuilder().setCustomId("blackjack_multiplayer_create").setLabel("👥 Table multijoueur").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row] };
 }
@@ -6094,8 +6056,7 @@ function buildRouletteView(userId, footerText = null) {
     new ButtonBuilder().setCustomId("use_reset_roulette_power").setLabel("\u{26A1} Utiliser reset roulette").setStyle(ButtonStyle.Primary).setDisabled(!canUseRouletteReset)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2] };
@@ -6134,8 +6095,7 @@ function buildCasinoView(userId, footerText = null) {
     new ButtonBuilder().setCustomId("use_reset_casino_power").setLabel("\u{26A1} Utiliser reset casino").setStyle(ButtonStyle.Primary).setDisabled(!canUseCasinoReset)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2] };
@@ -6168,8 +6128,7 @@ function buildSlotomaniaView(userId, footerText = null) {
     new ButtonBuilder().setCustomId("use_reset_slot_power").setLabel("\u{26A1} Utiliser reset Slotomania").setStyle(ButtonStyle.Primary).setDisabled(!canUseReset)
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2] };
@@ -6192,8 +6151,7 @@ function buildShopComponents(userId) {
     new ButtonBuilder().setCustomId("shop_buy_reset_roulette").setLabel("⚡🎯 Reset roulette (755000$)").setStyle(ButtonStyle.Primary).setDisabled(!canBuyResetRoulette)
   );
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_shop").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_shop").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return [row1, row2, row3];
@@ -6269,8 +6227,7 @@ function buildShopHubView() {
     new ButtonBuilder().setCustomId("feat_modal_shop_search").setLabel("🔎 Rechercher").setStyle(ButtonStyle.Secondary)
   );
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2, row3] };
 }
@@ -6298,8 +6255,7 @@ function buildBankMenuView(userId) {
     new ButtonBuilder().setCustomId("bank_convert_zb").setLabel("🥈 Pièces d'argent").setStyle(ButtonStyle.Secondary).setDisabled(locked || (zb.silverCoins || 0) <= 0)
   );
   const row4 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_memocoin").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2, row3, row4] };
 }
@@ -6682,8 +6638,7 @@ function buildHoroscopeView(userId, section = "menu", notice = "") {
     new ButtonBuilder().setCustomId("horoscope_oracle").setLabel("🃏 Oracle").setStyle(ButtonStyle.Success).setDisabled(unlocked && section === "oracle")
   );
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
   );
 
   return { embed, components: [row1, row2] };
@@ -7301,8 +7256,7 @@ function buildJeuxMenuView(userId) {
     new ButtonBuilder().setCustomId("feat_quiz").setLabel("🧠 Devinette Zodi").setStyle(ButtonStyle.Secondary)
   );
   const row4 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-    buildRefreshButton()
+    new ButtonBuilder().setCustomId("jeu_back").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
   );
   return { embed, components: [row1, row2, row3, rowNouveautes, row4] };
 }
@@ -7508,8 +7462,7 @@ async function handleZodiComponentInteraction(interaction) {
         new ButtonBuilder().setCustomId("dice_roll").setLabel("🎲 Lancer").setStyle(ButtonStyle.Primary)
       );
       const rowBottom = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-        buildRefreshButton()
+        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
       );
       return interaction.update({ embeds: [embed], components: [rowConfig, rowBottom] });    }
     if (title.includes("Jeux de hasard — Pile ou face")) {
@@ -7523,8 +7476,7 @@ async function handleZodiComponentInteraction(interaction) {
         new ButtonBuilder().setCustomId("coin_roll").setLabel("🪙 Lancer").setStyle(ButtonStyle.Primary)
       );
       const rowBottom = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-        buildRefreshButton()
+        new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
       );
       return interaction.update({ embeds: [embed], components: [rowConfig, rowBottom] });    }
     const isGameScreen =
@@ -7883,7 +7835,6 @@ async function handleZodiComponentInteraction(interaction) {
     const row1 = new ActionRowBuilder().addComponents(userSelect);
     const row2 = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton(),
     );
     return interaction.update({ embeds: [embed], components: [row1, row2] });
   }
@@ -8616,8 +8567,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("coin_menu").setLabel("🪙 Pile ou face").setStyle(ButtonStyle.Primary)
     );
     const rowBottom = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return interaction.update({ embeds: [embed], components: [rowGames, rowBottom] });
   }
@@ -8686,8 +8636,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("dice_roll").setLabel("🎲 Lancer").setStyle(ButtonStyle.Primary)
     );
     const rowBottom = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return interaction.update({ embeds: [embed], components: [rowConfig, rowBottom] });  }
 
@@ -8761,8 +8710,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("coin_roll").setLabel("🪙 Lancer").setStyle(ButtonStyle.Primary)
     );
     const rowBottom = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("hasard_back").setLabel("🔙 Retour").setStyle(ButtonStyle.Secondary)
     );
     return interaction.update({ embeds: [embed], components: [rowConfig, rowBottom] });  }
 
@@ -11139,8 +11087,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("jeu_slotomania").setLabel("\u{1F3B0} Slotomania").setStyle(ButtonStyle.Danger)
     );
     const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
     );
     return interaction.update({ embeds: [embed], components: [row1, row2] });
   }
@@ -11582,8 +11529,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("use_reset_roulette_power").setLabel("\u{26A1} Utiliser reset roulette").setStyle(ButtonStyle.Primary).setDisabled((bal.resetRoulettePower || 0) <= 0 || (bal.rouletteCooldownUntil || 0) <= Date.now())
     );
     const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
     );
 
     await interaction.update({ embeds: [embed], components: [row1, row2] });
@@ -11776,8 +11722,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("use_reset_slot_power").setLabel("\u{26A1} Utiliser reset Slotomania").setStyle(ButtonStyle.Primary).setDisabled((bal.resetSlotPower || 0) <= 0)
     );
     const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux_argent").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
     );
 
     await interaction.update({ embeds: [embed], components: [row1, row2] });
@@ -11947,7 +11892,6 @@ async function handleZodiComponentInteraction(interaction) {
         const row4 = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("memocoin_remove_reset_slot").setLabel("\u26A1 Retirer reset Slotomania").setStyle(ButtonStyle.Danger).setDisabled(false),
           new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-          buildRefreshButton(),
         );
         await interaction.update({ components: [row1, row2, row3, row4] });
         return;
@@ -12449,8 +12393,7 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("steal_info").setLabel("\u{1F4B0} Voler").setStyle(ButtonStyle.Danger)
     );
     const row2 = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton()
+      new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary)
     );
 
     return interaction.update({ embeds: [embed], components: [row1, row2] });
@@ -12574,7 +12517,6 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Mon statut").setStyle(ButtonStyle.Primary).setDisabled(true),
       new ButtonBuilder().setCustomId("status_classement").setLabel("\u{1F3C6} Classement").setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton(),
     );
 
     return interaction.update({ embeds: [embed], components: [row1, row2] });
@@ -12585,7 +12527,6 @@ async function handleZodiComponentInteraction(interaction) {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Mon statut").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton(),
     );
     return interaction.update({ embeds: [embed], components: [row] });
   }
@@ -12613,7 +12554,6 @@ async function handleZodiComponentInteraction(interaction) {
       new ButtonBuilder().setCustomId("status_info").setLabel("\u{1F4CA} Mon statut").setStyle(ButtonStyle.Primary).setDisabled(isOwnStatus),
       new ButtonBuilder().setCustomId("status_classement").setLabel("\u{1F3C6} Classement").setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId("menu_jeux").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-      buildRefreshButton(),
     );
 
     return interaction.update({ embeds: [embed], components: [row1, row2] });
@@ -13786,7 +13726,6 @@ async function handleZodiModalInteraction(modalInteraction) {
           const row4 = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId("memocoin_remove_reset_slot").setLabel("\u26A1 Retirer reset Slotomania").setStyle(ButtonStyle.Danger).setDisabled(false),
             new ButtonBuilder().setCustomId("back_admin").setLabel("\u{1F519} Retour").setStyle(ButtonStyle.Secondary),
-            buildRefreshButton(),
           );
           await msg.edit({ embeds: [adminEmbed], components: [row1, row2, row3, row4] }).catch(() => {});
         }
