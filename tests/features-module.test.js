@@ -345,6 +345,62 @@ async function main() {
   ({ it } = await run("feat_p4_join", B, "p4 join", "msg-p4duel"));
   assert.equal(features._test.sessions.get("msg-p4duel").guestId, B);
 
+  // --- Blackjack contre Zodi ---
+  ({ it } = await run("feat_blackjack", A, "bj menu"));
+  assert.match(titleOf(it), /Blackjack/);
+  ({ it } = await run("feat_bj_solo", A, "bj solo start", "msg-bj"));
+  let bj = features._test.blackjackSessions.get("msg-bj");
+  assert(bj && bj.mode === "solo" && (bj.status === "playing" || bj.status === "finished"));
+  assert.match(viewText(it), /Croupier Zodi/);
+  assert.match(viewText(it), /🔴/);
+  const { it: bjIntruder } = await run("feat_bj_hit", B, "bj solo intruder", "msg-bj");
+  assert.match(bjIntruder.lastFollowUp?.content || "", /ne te concerne pas/);
+  guard = 0;
+  while (bj.status === "playing" && guard++ < 12) {
+    ({ it } = await run("feat_bj_stand", A, "bj solo stand", "msg-bj"));
+  }
+  assert.equal(bj.status, "finished", "blackjack solo terminé");
+  assert.equal(bj.players[0].reward, L.bjReward(bj.players[0].result, "solo"));
+  ({ it } = await run("feat_bj_again", A, "bj solo again", "msg-bj"));
+  bj = features._test.blackjackSessions.get("msg-bj");
+  assert.equal(bj.mode, "solo");
+
+  // --- Blackjack multijoueur (jusqu'à 5 joueurs) ---
+  ({ it } = await run("feat_bj_multi", A, "bj multi start", "msg-bjm"));
+  bj = features._test.blackjackSessions.get("msg-bjm");
+  assert.equal(bj.status, "lobby");
+  ownerMap.set("msg-bjm", A);
+  ({ it } = await run("feat_bj_join", B, "bj multi join", "msg-bjm"));
+  assert.equal(bj.players.length, 2);
+  assert.match(viewText(it), /🔴/);
+  assert.match(viewText(it), /🔵/);
+  const { it: bjLaunchByB } = await run("feat_bj_start", B, "bj multi start B", "msg-bjm");
+  assert.match(bjLaunchByB.lastFollowUp?.content || "", /Seul le créateur/);
+  ({ it } = await run("feat_bj_start", A, "bj multi launch", "msg-bjm"));
+  assert(bj.status === "playing" || bj.status === "finished", "blackjack multijoueur lancé");
+  if (bj.status === "playing") {
+    const notCurrent = bj.currentPlayerId === A ? B : A;
+    const { it: bjBadTurn } = await run("feat_bj_stand", notCurrent, "bj multi bad turn", "msg-bjm");
+    assert.match(bjBadTurn.lastFollowUp?.content || "", /pas ton tour/);
+  }
+  guard = 0;
+  while (bj.status === "playing" && guard++ < 20) {
+    ({ it } = await run("feat_bj_stand", bj.currentPlayerId, "bj multi stand", "msg-bjm"));
+  }
+  assert.equal(bj.status, "finished", "blackjack multijoueur terminé");
+  assert.equal(bj.players.length, 2);
+  ({ it } = await run("feat_bj_again", A, "bj multi again", "msg-bjm"));
+  assert.equal(bj.status, "lobby");
+  // Table complète à 5 joueurs
+  await run("feat_bj_multi", A, "bj max start", "msg-bjmax");
+  const bjMax = features._test.blackjackSessions.get("msg-bjmax");
+  for (const uid of [B, "444444444444444444", "555555555555555555", "666666666666666666"]) {
+    await run("feat_bj_join", uid, "bj max join", "msg-bjmax");
+  }
+  assert.equal(bjMax.players.length, 5);
+  const { it: bjFull } = await run("feat_bj_join", "777777777777777777", "bj max full", "msg-bjmax");
+  assert.match(bjFull.lastFollowUp?.content || "", /complète/);
+
   // --- Pendu ---
   ({ it } = await run("feat_hangman", A, "hangman menu"));
   ({ it } = await run("feat_hangman_new", A, "hangman start", "msg-hang"));
@@ -364,9 +420,8 @@ async function main() {
   // Pendu perdu
   ({ it } = await run("feat_hangman_new", A, "hangman restart", "msg-hang"));
   game = features._test.hangmanGames.get("msg-hang");
-  const wrongPool = "ZQXJKW".split("").filter((l) => !game.word.includes(l));
   for (let i = 0; i < 6; i++) {
-    const wrong = "ZQXJKW".split("").find((l) => !game.word.includes(l) && !game.guessed.includes(l));
+    const wrong = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find((l) => !game.word.includes(l) && !game.guessed.includes(l));
     await runModal(`feat_hangman_modal_msg-hang`, A, { letter: wrong }, "hangman wrong " + wrong);
   }
   assert.equal(game.status, "lost", "pendu perdu après 6 erreurs");
