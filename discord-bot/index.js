@@ -4979,7 +4979,8 @@ function buildBotStatusView(statusText = null) {
     .setColor(0x4cc2ff)
     .setDescription(
       `Statut actuel: **${formatBotPresenceLabel(currentStatus)}**` +
-      (statusText ? `\n${statusText}` : "")
+      (statusText ? `\n${statusText}` : "") +
+      "\nVersion: 2026-12-21 - correctif des retours a la ligne actif"
     );
 
   const row1 = new ActionRowBuilder().addComponents(
