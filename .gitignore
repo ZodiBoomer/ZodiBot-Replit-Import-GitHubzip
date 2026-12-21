@@ -11,3 +11,6 @@ Thumbs.db
 
 # Données de mémoire/runtime locales (ne jamais synchroniser)
 /data.json
+/features_data.json
+/navigation_history.json
+/backups/
