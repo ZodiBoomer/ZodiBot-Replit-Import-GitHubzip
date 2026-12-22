@@ -345,27 +345,67 @@ async function main() {
   ({ it } = await run("feat_p4_join", B, "p4 join", "msg-p4duel"));
   assert.equal(features._test.sessions.get("msg-p4duel").guestId, B);
 
-  // --- Blackjack contre Zodi ---
+  // --- Blackjack contre Zodi (mise en Memocoins + plusieurs manches) ---
+  ensure(A).inventory = 5000;
   ({ it } = await run("feat_blackjack", A, "bj menu"));
   assert.match(titleOf(it), /Blackjack/);
   ({ it } = await run("feat_bj_solo", A, "bj solo start", "msg-bj"));
   let bj = features._test.blackjackSessions.get("msg-bj");
-  assert(bj && bj.mode === "solo" && (bj.status === "playing" || bj.status === "finished"));
+  assert(bj && bj.mode === "solo" && bj.status === "betting");
   assert.match(viewText(it), /Croupier Zodi/);
   assert.match(viewText(it), /🔴/);
   const { it: bjIntruder } = await run("feat_bj_hit", B, "bj solo intruder", "msg-bj");
   assert.match(bjIntruder.lastFollowUp?.content || "", /ne te concerne pas/);
+  // Mise invalide : refusée, rien n'est prélevé.
+  const bjBadBet = await runModal("feat_modal_bj_bet_msg-bj", A, { bet: "5" }, "bj bet too small");
+  assert.match(bjBadBet.lastReply?.content || "", /minimum/);
+  assert.equal(bj.status, "betting");
+  assert.equal(ensure(A).inventory, 5000, "aucune mise prélevée si invalide");
+  const bjTooBig = await runModal("feat_modal_bj_bet_msg-bj", A, { bet: "999999" }, "bj bet too big");
+  assert.match(bjTooBig.lastReply?.content || "", /pas assez/);
+  assert.equal(ensure(A).inventory, 5000);
+  // Mise valide : prélevée et cartes distribuées.
+  const bjOpenBet = await run("feat_bj_bet", A, "bj bet open", "msg-bj");
+  assert.match(bjOpenBet.it.lastModal?.toJSON?.().custom_id || bjOpenBet.it.lastModal?.data?.custom_id || "", /^feat_modal_bj_bet_msg-bj$/);
+  const bjBet = await runModal("feat_modal_bj_bet_msg-bj", A, { bet: "200" }, "bj bet solo");
+  assert.match(bjBet.lastReply?.content || "", /200 Memocoins/);
+  assert.equal(ensure(A).inventory, 4800, "mise prélevée");
+  assert(bj.status === "playing" || bj.status === "finished", "manche lancée après la mise");
+  assert.equal(bj.round, 1);
+  assert.equal(bj.players[0].bet, 200);
   guard = 0;
+  let invBefore = ensure(A).inventory;
   while (bj.status === "playing" && guard++ < 12) {
     ({ it } = await run("feat_bj_stand", A, "bj solo stand", "msg-bj"));
   }
   assert.equal(bj.status, "finished", "blackjack solo terminé");
-  assert.equal(bj.players[0].reward, L.bjReward(bj.players[0].result, "solo"));
-  ({ it } = await run("feat_bj_again", A, "bj solo again", "msg-bj"));
-  bj = features._test.blackjackSessions.get("msg-bj");
-  assert.equal(bj.mode, "solo");
+  const bjP = bj.players[0];
+  assert.equal(bjP.payout, L.bjPayout(200, bjP.result));
+  assert.equal(bjP.net, bjP.payout - 200);
+  assert(ensure(A).inventory >= invBefore + bjP.payout, "paiement crédité (mise comprise)");
+  assert.equal(bjP.totalGain, bjP.net);
+  assert.equal(bjP.rounds, 1);
+  // Manche suivante : mise remise à zéro, deuxième manche, gains cumulés.
+  ({ it } = await run("feat_bj_next", B, "bj solo next intruder", "msg-bj"));
+  assert.match(it.lastFollowUp?.content || "", /Seul le créateur/);
+  ({ it } = await run("feat_bj_next", A, "bj solo next", "msg-bj"));
+  assert.equal(bj.status, "betting", "retour à la phase de mises");
+  assert.equal(bj.players[0].bet, 0, "mise réinitialisée");
+  const totalBefore = bj.players[0].totalGain;
+  await runModal("feat_modal_bj_bet_msg-bj", A, { bet: "100" }, "bj bet solo round 2");
+  assert.equal(bj.round, 2, "deuxième manche");
+  guard = 0;
+  while (bj.status === "playing" && guard++ < 12) {
+    ({ it } = await run("feat_bj_stand", A, "bj solo stand 2", "msg-bj"));
+  }
+  assert.equal(bj.status, "finished");
+  assert.equal(bj.players[0].rounds, 2, "deux manches jouées");
+  assert.equal(bj.players[0].totalGain, totalBefore + bj.players[0].net, "gains cumulés sur 2 manches");
+  assert.match(viewText(it), /Manche 2 terminée/);
 
   // --- Blackjack multijoueur (jusqu'à 5 joueurs) ---
+  ensure(A).inventory = 5000;
+  ensure(B).inventory = 5000;
   ({ it } = await run("feat_bj_multi", A, "bj multi start", "msg-bjm"));
   bj = features._test.blackjackSessions.get("msg-bjm");
   assert.equal(bj.status, "lobby");
@@ -377,6 +417,22 @@ async function main() {
   const { it: bjLaunchByB } = await run("feat_bj_start", B, "bj multi start B", "msg-bjm");
   assert.match(bjLaunchByB.lastFollowUp?.content || "", /Seul le créateur/);
   ({ it } = await run("feat_bj_start", A, "bj multi launch", "msg-bjm"));
+  assert.equal(bj.status, "betting", "la table passe aux mises");
+  // A mise, B pas encore : distribuer est refusé.
+  await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "100" }, "bj bet multi A");
+  assert.equal(bj.players.find((p) => p.userId === A).bet, 100);
+  assert.equal(ensure(A).inventory, 4900);
+  const bjDealEarly = await run("feat_bj_deal", A, "bj multi deal early", "msg-bjm");
+  assert.match(bjDealEarly.it.lastFollowUp?.content || "", /Tous les joueurs doivent/);
+  // B mise ; A baisse sa mise (différence remboursée) ; B ne peut pas distribuer.
+  await runModal("feat_modal_bj_bet_msg-bjm", B, { bet: "300" }, "bj bet multi B");
+  assert.equal(ensure(B).inventory, 4700);
+  await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "50" }, "bj bet multi A change");
+  assert.equal(bj.players.find((p) => p.userId === A).bet, 50);
+  assert.equal(ensure(A).inventory, 4950, "différence de mise remboursée");
+  ({ it } = await run("feat_bj_deal", B, "bj multi deal by B", "msg-bjm"));
+  assert.match(it.lastFollowUp?.content || "", /Seul le créateur/);
+  ({ it } = await run("feat_bj_deal", A, "bj multi deal", "msg-bjm"));
   assert(bj.status === "playing" || bj.status === "finished", "blackjack multijoueur lancé");
   if (bj.status === "playing") {
     const notCurrent = bj.currentPlayerId === A ? B : A;
@@ -389,8 +445,22 @@ async function main() {
   }
   assert.equal(bj.status, "finished", "blackjack multijoueur terminé");
   assert.equal(bj.players.length, 2);
-  ({ it } = await run("feat_bj_again", A, "bj multi again", "msg-bjm"));
-  assert.equal(bj.status, "lobby");
+  assert(bj.players.every((p) => p.rounds === 1), "chaque joueur a joué la manche");
+  assert(bj.players.every((p) => p.payout === L.bjPayout(p.bet, p.result)), "paiements selon la mise");
+  // Manche suivante en multijoueur.
+  ({ it } = await run("feat_bj_next", A, "bj multi next", "msg-bjm"));
+  assert.equal(bj.status, "betting");
+  assert(bj.players.every((p) => p.bet === 0), "mises remises à zéro");
+  await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "100" }, "bj multi bet round 2 A");
+  await runModal("feat_modal_bj_bet_msg-bjm", B, { bet: "100" }, "bj multi bet round 2 B");
+  ({ it } = await run("feat_bj_deal", A, "bj multi deal round 2", "msg-bjm"));
+  guard = 0;
+  while (bj.status === "playing" && guard++ < 20) {
+    ({ it } = await run("feat_bj_stand", bj.currentPlayerId, "bj multi stand 2", "msg-bjm"));
+  }
+  assert.equal(bj.status, "finished");
+  assert.equal(bj.round, 2, "deuxième manche en multijoueur");
+  assert(bj.players.every((p) => p.rounds === 2), "deux manches jouées par joueur");
   // Table complète à 5 joueurs
   await run("feat_bj_multi", A, "bj max start", "msg-bjmax");
   const bjMax = features._test.blackjackSessions.get("msg-bjmax");
