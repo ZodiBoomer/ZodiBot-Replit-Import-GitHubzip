@@ -376,11 +376,13 @@ async function main() {
   }
   async function bjFinishByStanding(session, messageId) {
     let g = 0;
+    let lastIt = null;
     while (g++ < 40) {
       await bjResolveInsurance(session, messageId);
       if (session.status !== "playing") break;
-      await run("feat_bj_stand", session.currentPlayerId, "bj stand", messageId);
+      ({ it: lastIt } = await run("feat_bj_stand", session.currentPlayerId, "bj stand", messageId));
     }
+    return lastIt;
   }
   function bjSetSoloHand(session, userId, bet, cards) {
     const player = session.players.find((p) => p.userId === userId);
@@ -398,6 +400,11 @@ async function main() {
   assert(bj && bj.mode === "solo" && bj.status === "betting");
   assert.match(viewText(it), /Croupier Zodi/);
   assert.match(viewText(it), /🔴/);
+  // Interface de table : dos de cartes et boutons de mise rapide.
+  assert.match(viewText(it), /🂠/, "dos de cartes affiché sur la table");
+  const bjBetButtons = buttonsOf(it).map((b) => b.custom_id);
+  for (const amount of [10, 25, 50, 100]) assert(bjBetButtons.includes(`feat_bj_bet_${amount}`), `bouton de mise rapide ${amount}`);
+  assert(bjBetButtons.includes("feat_bj_bet"), "bouton Autre mise");
   const { it: bjIntruder } = await run("feat_bj_hit", B, "bj solo intruder", "msg-bj");
   assert.match(bjIntruder.lastFollowUp?.content || "", /ne te concerne pas/);
   // Mise invalide : refusée, rien n'est prélevé.
@@ -416,8 +423,12 @@ async function main() {
   assert(["playing", "insurance", "finished"].includes(bj.status), "manche lancée après la mise");
   assert.equal(bj.round, 1);
   assert.equal(bj.players[0].bet, 100);
-  await bjFinishByStanding(bj, "msg-bj");
+  const bjEnd1 = await bjFinishByStanding(bj, "msg-bj");
   assert.equal(bj.status, "betting", "retour automatique aux mises, sans bouton Continuer");
+  const bjEnd1View = bjEnd1 ? viewText(bjEnd1) : viewText({ lastUpdate: bjBet.lastEdit });
+  assert.match(bjEnd1View, /Manche 1 terminée/, "résultat de la manche affiché sur la table");
+  assert.match(bjEnd1View, /[\u{1F0A1}-\u{1F0DE}]/u, "cartes affichées en emoji");
+  assert.match(bjEnd1View, /Gagné|Perdu|Égalité|Dépasse 21|Abandon|Blackjack naturel/, "résultat de la main affiché");
   assert.match(bj.lastSummary, /Manche 1 terminée/, "résultat de la manche affiché");
   const bjP = bj.players[0];
   const bjHand1 = bjP.hands[0];
@@ -442,6 +453,15 @@ async function main() {
   assert.equal(bj.status, "betting", "encore une manche enchaînée");
   assert.equal(bj.players[0].rounds, 2, "deux manches jouées");
   assert.equal(bj.players[0].totalGain, totalBefore + bj.players[0].net, "gains cumulés sur 2 manches");
+  // Mise rapide en un clic (bouton Miser 50) : la manche 3 part sans fenêtre.
+  ({ it } = await run("feat_bj_bet_50", A, "bj quick bet 50", "msg-bj"));
+  assert.equal(bj.round, 3, "mise rapide en un clic lance la manche");
+  assert.equal(bj.players[0].hands[0].bet, 50);
+  const bjQuickView = viewText(it);
+  assert.match(bjQuickView, /Blackjack — Manche 3/);
+  assert.match(bjQuickView, /[\u{1F0A1}-\u{1F0DE}]/u, "cartes du croupier ou du joueur en emoji");
+  await bjFinishByStanding(bj, "msg-bj");
+  assert.equal(bj.status, "betting");
 
   // --- Options de mise : abandon, doubler, séparer, assurance ---
   const bjS = features._test.blackjackSessions.get("msg-bj");
@@ -476,6 +496,11 @@ async function main() {
   assert.equal(bjS.players[0].hands.length, 2, "deux mains");
   assert.equal(bjS.players[0].staked, 200, "mise égale ajoutée pour la 2e main");
   assert.equal(bjS.status, "playing");
+  const bjSplitView = viewText(it);
+  assert.match(bjSplitView, /Main 1 :/, "deux mains affichées sur la table");
+  assert.match(bjSplitView, /Main 2 :/);
+  assert.match(bjSplitView, /👈/, "main en cours mise en avant");
+  assert.match(bjSplitView, /[\u{1F0A1}-\u{1F0DE}]/u, "cartes affichées en emoji");
   ({ it } = await run("feat_bj_stand", A, "bj split stand 1", "msg-bj"));
   assert.equal(bjS.status, "playing", "la 2e main reste à jouer");
   assert.equal(bjS.currentPlayerId, A);
@@ -562,6 +587,15 @@ async function main() {
   assert.equal(bj.status, "betting");
   assert.equal(bj.round, 2, "deuxième manche en multijoueur");
   assert(bj.players.every((p) => p.rounds === 2), "deux manches jouées par joueur");
+  // Mise rapide en multijoueur : un joueur autre que le créateur peut cliquer aussi.
+  ({ it } = await run("feat_bj_bet_25", A, "bj multi quick A", "msg-bjm"));
+  assert.equal(bj.round, 2, "la manche 3 attend la mise de B");
+  ({ it } = await run("feat_bj_bet_25", B, "bj multi quick B", "msg-bjm"));
+  assert.equal(bj.round, 3, "mise rapide des deux joueurs : la manche 3 démarre");
+  assert(bj.players.every((p) => p.hands[0].bet === 25), "mise rapide appliquée à chacun");
+  await bjFinishByStanding(bj, "msg-bjm");
+  assert.equal(bj.status, "betting");
+  assert(bj.players.every((p) => p.rounds === 3), "troisième manche jouée par joueur");
   // Table complète à 5 joueurs
   await run("feat_bj_multi", A, "bj max start", "msg-bjmax");
   const bjMax = features._test.blackjackSessions.get("msg-bjmax");
