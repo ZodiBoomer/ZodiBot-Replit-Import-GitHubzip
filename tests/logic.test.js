@@ -141,6 +141,16 @@ test("puissance 4 : chute, victoire et bot", () => {
   assert.equal(L.p4BotMove(blockBoard, "O", "X", () => 0.99), 3);
 });
 
+test("blackjack : cartes affichees en emoji pour la table", () => {
+  assert.equal(L.bjCardEmoji({ rank: "A", suit: "♠" }), "🂡");
+  assert.equal(L.bjCardEmoji({ rank: "10", suit: "♥" }), String.fromCodePoint(0x1f0ba));
+  assert.equal(L.bjCardEmoji({ rank: "K", suit: "♣" }), String.fromCodePoint(0x1f0de));
+  assert.equal(L.bjCardEmoji({ rank: "Q", suit: "♦" }), String.fromCodePoint(0x1f0cd));
+  assert.equal(L.bjCardEmoji(null), L.BJ_CARD_BACK);
+  assert.equal(L.bjFormatHandEmoji([{ rank: "A", suit: "♠" }, { rank: "K", suit: "♥" }], true), `🂡 ${L.BJ_CARD_BACK}`);
+  assert.equal(L.bjFormatHandEmoji([]), `${L.BJ_CARD_BACK} ${L.BJ_CARD_BACK}`);
+});
+
 test("pendu : masque, recompenses et banque de mots valide", () => {
   assert.equal(L.hangmanMask("CHAT", ["C", "A"]), "C ▫️ A ▫️");
   assert.equal(L.hangmanReward(0), 250);
