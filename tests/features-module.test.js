@@ -417,7 +417,8 @@ async function main() {
   assert.equal(bj.round, 1);
   assert.equal(bj.players[0].bet, 100);
   await bjFinishByStanding(bj, "msg-bj");
-  assert.equal(bj.status, "finished", "blackjack solo terminé");
+  assert.equal(bj.status, "betting", "retour automatique aux mises, sans bouton Continuer");
+  assert.match(bj.lastSummary, /Manche 1 terminée/, "résultat de la manche affiché");
   const bjP = bj.players[0];
   const bjHand1 = bjP.hands[0];
   assert.equal(bjHand1.result, L.bjOutcome(bjHand1.cards, bj.dealerHand, { playerNatural: bjHand1.natural }));
@@ -427,17 +428,18 @@ async function main() {
   assert(ensure(A).inventory >= 4900 + bjHand1.payout, "paiement crédité (mise comprise)");
   assert.equal(bjP.totalGain, bjP.net);
   assert.equal(bjP.rounds, 1);
-  // Manche suivante : mise remise à zéro, deuxième manche, gains cumulés.
-  ({ it } = await run("feat_bj_next", B, "bj solo next intruder", "msg-bj"));
-  assert.match(it.lastFollowUp?.content || "", /Seul le créateur/);
-  ({ it } = await run("feat_bj_next", A, "bj solo next", "msg-bj"));
-  assert.equal(bj.status, "betting", "retour à la phase de mises");
-  assert.equal(bj.players[0].bet, 0, "mise réinitialisée");
+  // Enchaînement direct : mise remise à zéro automatiquement, la manche suivante part dès la mise validée.
+  assert.equal(bj.status, "betting", "retour automatique à la phase de mises");
+  assert.equal(bj.players[0].bet, 0, "mise réinitialisée automatiquement");
   const totalBefore = bj.players[0].totalGain;
+  const bjBetOpen2 = await run("feat_bj_bet", A, "bj bet open round 2", "msg-bj");
+  const bjModal2 = bjBetOpen2.it.lastModal?.toJSON?.() || bjBetOpen2.it.lastModal?.data || {};
+  const bjModal2Value = bjModal2.components?.[0]?.components?.[0]?.value || "";
+  assert.equal(bjModal2Value, "100", "la dernière mise est proposée par défaut");
   await runModal("feat_modal_bj_bet_msg-bj", A, { bet: "50" }, "bj bet solo round 2");
-  assert.equal(bj.round, 2, "deuxième manche");
+  assert.equal(bj.round, 2, "deuxième manche sans clic sur Continuer");
   await bjFinishByStanding(bj, "msg-bj");
-  assert.equal(bj.status, "finished");
+  assert.equal(bj.status, "betting", "encore une manche enchaînée");
   assert.equal(bj.players[0].rounds, 2, "deux manches jouées");
   assert.equal(bj.players[0].totalGain, totalBefore + bj.players[0].net, "gains cumulés sur 2 manches");
 
@@ -448,7 +450,7 @@ async function main() {
   Object.assign(bjS, { round: 5, status: "playing", turnIndex: 0, currentPlayerId: A, dealerHand: dealer17.map((c) => ({ ...c })), deck: [{ rank: "2", suit: "♠" }], insurancePending: [] });
   bjSetSoloHand(bjS, A, 100, [{ rank: "10", suit: "♠" }, { rank: "6", suit: "♥" }]);
   ({ it } = await run("feat_bj_surrender", A, "bj surrender", "msg-bj"));
-  assert.equal(bjS.status, "finished");
+  assert.equal(bjS.status, "betting", "retour automatique aux mises après abandon");
   assert.equal(bjS.players[0].hands[0].result, "surrender");
   assert.equal(bjS.players[0].hands[0].payout, 50, "moitié de la mise rendue");
   assert.equal(bjS.players[0].net, -50, "abandon = perte de la moitié de la mise");
@@ -460,7 +462,7 @@ async function main() {
   ({ it } = await run("feat_bj_double", A, "bj double", "msg-bj"));
   assert.equal(bjS.players[0].hands[0].bet, 200, "mise doublée");
   assert.equal(bjS.players[0].hands[0].cards.length, 3, "une seule carte en plus");
-  assert.equal(bjS.status, "finished");
+  assert.equal(bjS.status, "betting", "retour automatique aux mises après avoir doublé");
   assert.equal(bjS.players[0].hands[0].result, "win", "20 contre 17");
   assert.equal(bjS.players[0].hands[0].payout, 400, "mise 200 + gain 200");
   assert.equal(bjS.players[0].net, 200);
@@ -478,7 +480,7 @@ async function main() {
   assert.equal(bjS.status, "playing", "la 2e main reste à jouer");
   assert.equal(bjS.currentPlayerId, A);
   ({ it } = await run("feat_bj_stand", A, "bj split stand 2", "msg-bj"));
-  assert.equal(bjS.status, "finished");
+  assert.equal(bjS.status, "betting", "retour automatique aux mises après la 2e main");
   assert.equal(bjS.players[0].hands[0].result, "loss", "10 contre 17");
   assert.equal(bjS.players[0].hands[1].result, "push", "17 contre 17");
   assert.equal(bjS.players[0].hands[0].payout, 0);
@@ -493,7 +495,7 @@ async function main() {
   assert.equal(bjS.players[0].insurance, 50, "assurance = moitié de la mise");
   assert.equal(bjS.players[0].staked, 150);
   assert.equal(bjS.players[0].insurancePayout, 150, "assurance payée 2 contre 1");
-  assert.equal(bjS.status, "finished");
+  assert.equal(bjS.status, "betting", "retour automatique aux mises après l'assurance");
   assert.equal(bjS.players[0].hands[0].result, "loss", "le croupier a blackjack");
   assert.equal(bjS.players[0].net, 0, "perte de la main (-100) compensée par l'assurance (+100)");
   assert(ensure(A).inventory >= 5100, "50 débités, 150 rendus par l'assurance");
@@ -507,7 +509,7 @@ async function main() {
   assert.equal(bjS.players[0].insurancePayout, 0);
   assert.equal(bjS.currentPlayerId, A);
   await bjFinishByStanding(bjS, "msg-bj");
-  assert.equal(bjS.status, "finished");
+  assert.equal(bjS.status, "betting", "retour automatique aux mises après l'assurance perdue");
   assert.equal(bjS.players[0].hands[0].result, "push", "19 contre 19 : égalité");
   assert.equal(bjS.players[0].hands[0].payout, 100, "mise remboursée sur l'égalité");
   assert.equal(bjS.players[0].net, -50, "l'assurance perdue coûte 50 Memocoins");
@@ -527,41 +529,37 @@ async function main() {
   assert.match(bjLaunchByB.lastFollowUp?.content || "", /Seul le créateur/);
   ({ it } = await run("feat_bj_start", A, "bj multi launch", "msg-bjm"));
   assert.equal(bj.status, "betting", "la table passe aux mises");
-  // A mise, B pas encore : distribuer est refusé.
+  // A mise, B pas encore : les cartes ne sont pas distribuées et A peut encore changer sa mise.
   await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "100" }, "bj bet multi A");
   assert.equal(bj.players.find((p) => p.userId === A).bet, 100);
   assert.equal(ensure(A).inventory, 4900);
-  const bjDealEarly = await run("feat_bj_deal", A, "bj multi deal early", "msg-bjm");
-  assert.match(bjDealEarly.it.lastFollowUp?.content || "", /Tous les joueurs doivent/);
-  // B mise ; A baisse sa mise (différence remboursée) ; B ne peut pas distribuer.
-  await runModal("feat_modal_bj_bet_msg-bjm", B, { bet: "100" }, "bj bet multi B");
-  assert.equal(ensure(B).inventory, 4900);
+  assert.equal(bj.status, "betting", "en attente de la mise de B");
   await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "50" }, "bj bet multi A change");
   assert.equal(bj.players.find((p) => p.userId === A).bet, 50);
   assert.equal(ensure(A).inventory, 4950, "différence de mise remboursée");
-  ({ it } = await run("feat_bj_deal", B, "bj multi deal by B", "msg-bjm"));
-  assert.match(it.lastFollowUp?.content || "", /Seul le créateur/);
-  ({ it } = await run("feat_bj_deal", A, "bj multi deal", "msg-bjm"));
-  assert(["playing", "insurance", "finished"].includes(bj.status), "blackjack multijoueur lancé");
+  assert.equal(bj.round, 0, "cartes pas encore distribuées");
+  // Dès que tout le monde a misé, les cartes sont distribuées sans clic sur Distribuer.
+  await runModal("feat_modal_bj_bet_msg-bjm", B, { bet: "100" }, "bj bet multi B");
+  assert.equal(ensure(B).inventory, 4900);
+  assert.equal(bj.round, 1, "manche distribuée automatiquement");
   if (bj.status === "playing") {
     const notCurrent = bj.currentPlayerId === A ? B : A;
     const { it: bjBadTurn } = await run("feat_bj_stand", notCurrent, "bj multi bad turn", "msg-bjm");
     assert.match(bjBadTurn.lastFollowUp?.content || "", /pas ton tour/);
   }
   await bjFinishByStanding(bj, "msg-bjm");
-  assert.equal(bj.status, "finished", "blackjack multijoueur terminé");
+  assert.equal(bj.status, "betting", "retour automatique aux mises en multijoueur");
   assert.equal(bj.players.length, 2);
   assert(bj.players.every((p) => p.rounds === 1), "chaque joueur a joué la manche");
   assert(bj.players.every((p) => p.hands.every((h) => h.payout === L.bjPayout(h.bet, h.result))), "paiements selon la mise");
-  // Manche suivante en multijoueur.
-  ({ it } = await run("feat_bj_next", A, "bj multi next", "msg-bjm"));
-  assert.equal(bj.status, "betting");
-  assert(bj.players.every((p) => p.bet === 0), "mises remises à zéro");
+  assert(bj.players.every((p) => p.bet === 0), "mises remises à zéro automatiquement");
+  // Manche suivante en multijoueur : pas de bouton Continuer, il suffit de remiser.
   await runModal("feat_modal_bj_bet_msg-bjm", A, { bet: "100" }, "bj multi bet round 2 A");
+  assert.equal(bj.round, 1, "la manche 2 attend la mise de B");
   await runModal("feat_modal_bj_bet_msg-bjm", B, { bet: "100" }, "bj multi bet round 2 B");
-  ({ it } = await run("feat_bj_deal", A, "bj multi deal round 2", "msg-bjm"));
+  assert.equal(bj.round, 2, "deuxième manche lancée automatiquement");
   await bjFinishByStanding(bj, "msg-bjm");
-  assert.equal(bj.status, "finished");
+  assert.equal(bj.status, "betting");
   assert.equal(bj.round, 2, "deuxième manche en multijoueur");
   assert(bj.players.every((p) => p.rounds === 2), "deux manches jouées par joueur");
   // Table complète à 5 joueurs
