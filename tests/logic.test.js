@@ -184,6 +184,15 @@ test("magasin : recherche d'articles", () => {
   assert.equal(L.searchShopCatalog("introuvable xyz").length, 0);
 });
 
+test("annonces : salon des jeux choisi en priorite", () => {
+  const ch = (name) => ({ name });
+  assert.equal(L.pickAnnouncementChannel([ch("✦・commandes"), ch("🎮・jeux・zodi・bot"), ch("jeux-autres")]).name, "🎮・jeux・zodi・bot");
+  assert.equal(L.pickAnnouncementChannel([ch("commandes"), ch("salon-jeux")]).name, "salon-jeux");
+  assert.equal(L.pickAnnouncementChannel([ch("commandes"), ch("général")]), null);
+  assert.equal(L.pickAnnouncementChannel([]), null);
+  assert.equal(L.pickAnnouncementChannel(null), null);
+});
+
 test("barre de progression", () => {
   assert.equal(L.progressBar(0, 10), "▱▱▱▱▱▱▱▱▱▱");
   assert.equal(L.progressBar(10, 10), "▰▰▰▰▰▰▰▰▰▰");
