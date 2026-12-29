@@ -1,0 +1,41 @@
+name: tmp-annonces
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recuperer et verifier
+        run: |
+          set -e
+          mkdir -p /tmp/in
+          fetch() { url=$(curl -fsSL "$1" | grep -oE 'https://tmpfiles.org/dl/[A-Za-z0-9._/-]+' | head -1); curl -fsSL "$url" -o "$2"; }
+          fetch "https://tmpfiles.org/wIAMp1fNPyNJ/index.js" /tmp/in/index.js
+          fetch "https://tmpfiles.org/wWAGpwfdqJoK/logic.js" /tmp/in/logic.js
+          fetch "https://tmpfiles.org/wtA0pWflqgbU/logic.test.js" /tmp/in/logic.test.js
+          cat > /tmp/in/sha256.txt <<'EOF'
+          ffc00848b2e302015d8a84f8e0567d6b98ed1157318097b39f9057a1d9f39624  /tmp/in/index.js
+          68641732d697e08bf07c70f2adcd2af35cb5385f06e96fdc69c4e614e7cb974a  /tmp/in/logic.js
+          fe37c58cdd82799eb6e3bd5907d91d9561da1d64b16dc4e2baa37b4c7a0b501e  /tmp/in/logic.test.js
+          EOF
+          sha256sum -c /tmp/in/sha256.txt
+          node --check /tmp/in/index.js
+          node --check /tmp/in/logic.js
+          node --check /tmp/in/logic.test.js
+      - name: Publier
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B feat/annonces-salon-jeux origin/main
+          git rm -f .github/workflows/tmp-annonces.yml
+          cp /tmp/in/index.js discord-bot/index.js
+          cp /tmp/in/logic.js discord-bot/features/logic.js
+          cp /tmp/in/logic.test.js tests/logic.test.js
+          git add discord-bot/index.js discord-bot/features/logic.js tests/logic.test.js
+          git commit -m "feat(discord): annonces de jeux dans le salon des jeux"
+          git push origin feat/annonces-salon-jeux
